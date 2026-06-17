@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔬 The Underground Lab — Cell Biology Adventure</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
+:root {
+  --oak:#5C4033;--oak-light:#8B6355;--oak-dark:#3B2720;
+  --amber:#D4873A;--amber-glow:#F0A850;
+  --moss:#5A7A52;--moss-light:#7EA872;
+  --stone:#C8B89A;--stone-light:#E8D8C0;
+  --glass:rgba(232,216,192,0.08);--glass-edge:rgba(212,180,140,0.25);
+  --parchment:#F5EDD8;--ink:#2C1E14;--cream:#FBF5E8;
+  --success:#5A8A52;--warn:#C07830;--error:#A04040;
+  --radius:12px;--radius-lg:20px;
+  --shadow:0 4px 24px rgba(44,30,20,0.35);
+  --glow:0 0 20px rgba(212,135,58,0.3);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Source Sans 3',sans-serif;background:var(--oak-dark);color:var(--parchment);min-height:100vh;
+  background-image:radial-gradient(ellipse at 20% 10%,rgba(212,135,58,.08) 0%,transparent 50%),radial-gradient(ellipse at 80% 90%,rgba(90,122,82,.06) 0%,transparent 50%);
+  overflow-x:hidden}
+#app{max-width:900px;margin:0 auto;padding:20px;min-height:100vh}
+.screen{display:none;animation:fadeIn .4s ease}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes shimmer{0%,100%{opacity:.7}50%{opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes badge-pop{0%{transform:scale(0) rotate(-15deg);opacity:0}70%{transform:scale(1.2) rotate(3deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes countdown-pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes glow-pulse{0%,100%{box-shadow:var(--shadow)}50%{box-shadow:var(--shadow),var(--glow)}}
+
+.card{background:linear-gradient(135deg,rgba(92,64,51,.6) 0%,rgba(59,39,32,.8) 100%);border:1px solid var(--glass-edge);border-radius:var(--radius-lg);padding:28px;backdrop-filter:blur(8px);box-shadow:var(--shadow)}
+h1{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,2.6rem);color:var(--amber-glow);text-shadow:0 0 30px rgba(240,168,80,.4);line-height:1.2}
+h2{font-family:'Playfair Display',serif;font-size:clamp(1.3rem,3vw,1.9rem);color:var(--stone-light)}
+h3{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--amber)}
+.btn{display:inline-block;padding:12px 28px;border-radius:var(--radius);font-family:'Source Sans 3',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;border:none;transition:all .2s ease;text-align:center;line-height:1.4}
+.btn-primary{background:linear-gradient(135deg,var(--amber) 0%,var(--amber-glow) 100%);color:var(--oak-dark);box-shadow:0 4px 16px rgba(212,135,58,.4)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(212,135,58,.6)}
+.btn-secondary{background:transparent;border:2px solid var(--glass-edge);color:var(--stone-light)}
+.btn-secondary:hover{border-color:var(--amber);color:var(--amber)}
+.btn-moss{background:linear-gradient(135deg,var(--moss) 0%,var(--moss-light) 100%);color:white;box-shadow:0 4px 16px rgba(90,122,82,.4)}
+.btn-moss:hover{transform:translateY(-2px)}
+.btn-sm{padding:8px 16px;font-size:.9rem}
+.divider{border:none;border-top:1px solid var(--glass-edge);margin:20px 0}
+#top-nav{display:flex;justify-content:space-between;align-items:center;padding:10px 0;margin-bottom:24px;border-bottom:1px solid var(--glass-edge)}
+#top-nav .logo{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--amber);cursor:pointer}
+#top-nav .nav-right{display:flex;gap:12px;align-items:center}
+#player-tag{font-size:.85rem;color:var(--stone);font-family:'JetBrains Mono',monospace}
+.hero{text-align:center;padding:40px 20px}
+.lab-art{font-size:5rem;display:block;margin:0 auto 16px;filter:drop-shadow(0 0 20px rgba(212,135,58,.5));animation:shimmer 3s ease-in-out infinite}
+.hero-subtitle{font-size:1.15rem;color:var(--stone);max-width:550px;margin:12px auto 32px;line-height:1.7}
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin:32px 0}
+.feature-item{background:var(--glass);border:1px solid var(--glass-edge);border-radius:var(--radius);padding:20px;text-align:center}
+.feature-item .fi-icon{font-size:2rem;display:block;margin-bottom:8px}
+.feature-item .fi-title{font-weight:600;color:var(--stone-light);margin-bottom:4px;font-size:.95rem}
+.feature-item .fi-desc{font-size:.82rem;color:var(--stone);line-height:1.5}
+.input-field{width:100%;padding:14px 18px;background:rgba(255,255,255,.06);border:2px solid var(--glass-edge);border-radius:var(--radius);color:var(--parchment);font-family:'JetBrains Mono',monospace;font-size:1rem;transition:border-color .2s;margin-top:8px}
+.input-field:focus{outline:none;border-color:var(--amber)}
+.input-field::placeholder{color:var(--stone);opacity:.6}
+.mode-toggle{display:flex;align-items:center;gap:12px;padding:14px 20px;background:var(--glass);border:1px solid var(--glass-edge);border-radius:var(--radius);margin-bottom:20px;cursor:pointer;transition:all .2s}
+.mode-toggle:hover{border-color:var(--amber)}
+.mode-toggle.hardcore-on{border-color:rgba(200,80,80,.5);background:rgba(160,64,64,.1)}
+.toggle-switch{width:44px;height:24px;background:var(--glass-edge);border-radius:12px;position:relative;transition:background .2s;flex-shrink:0}
+.toggle-switch::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;background:white;border-radius:50%;transition:transform .2s}
+.toggle-switch.on{background:var(--error)}
+.toggle-switch.on::after{transform:translateX(20px)}
+.chapter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:24px}
+.chapter-card{background:linear-gradient(135deg,rgba(92,64,51,.5) 0%,rgba(59,39,32,.7) 100%);border:1px solid var(--glass-edge);border-radius:var(--radius-lg);padding:24px;cursor:pointer;transition:all .25s ease;position:relative;overflow:hidden}
+.chapter-card:hover{transform:translateY(-4px);box-shadow:var(--shadow),var(--glow)}
+.chapter-card.completed{border-color:rgba(90,122,82,.5)}
+.chapter-card.completed::after{content:'✓ Completed';position:absolute;top:12px;right:12px;font-size:.75rem;color:var(--moss-light);font-weight:600;background:rgba(90,122,82,.2);padding:3px 10px;border-radius:20px}
+.ch-emoji{font-size:2.5rem;display:block;margin-bottom:12px}
+.ch-num{font-size:.75rem;color:var(--amber);font-family:'JetBrains Mono',monospace;font-weight:500;text-transform:uppercase;letter-spacing:.1em}
+.ch-title{font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--stone-light);margin:6px 0 10px}
+.ch-desc{font-size:.85rem;color:var(--stone);line-height:1.5}
+.score-bar{flex:1;height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+.score-fill{height:100%;background:linear-gradient(90deg,var(--amber),var(--moss-light));border-radius:2px;transition:width .5s ease}
+.scientist-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:24px 0}
+.scientist-card{background:var(--glass);border:2px solid var(--glass-edge);border-radius:var(--radius-lg);padding:24px 16px;cursor:pointer;transition:all .25s ease;text-align:center}
+.scientist-card:hover,.scientist-card.selected{border-color:var(--amber);background:rgba(212,135,58,.08);transform:translateY(-3px);box-shadow:var(--glow)}
+.sci-emoji{font-size:3rem;display:block;margin-bottom:10px}
+.sci-name{font-family:'Playfair Display',serif;font-size:1rem;color:var(--amber);margin-bottom:2px}
+.sci-title{font-size:.78rem;color:var(--stone);font-style:italic;margin-bottom:10px}
+.sci-desc{font-size:.82rem;color:var(--stone-light);line-height:1.5}
+.sci-bonus{margin-top:10px;font-size:.78rem;color:var(--moss-light);font-style:italic}
+#hud{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:20px;padding:12px 20px;background:rgba(44,30,20,.6);border:1px solid var(--glass-edge);border-radius:var(--radius)}
+.hud-label{font-size:.72rem;color:var(--stone);text-transform:uppercase;letter-spacing:.08em;font-family:'JetBrains Mono',monospace}
+.hud-value{font-size:1rem;font-weight:600;color:var(--amber-glow);font-family:'JetBrains Mono',monospace}
+#timer-display{font-family:'JetBrains Mono',monospace;font-size:1.2rem;font-weight:600;color:var(--amber-glow)}
+#timer-display.danger{color:#D88080;animation:countdown-pulse .5s ease infinite}
+.step-indicator{display:flex;gap:6px;margin-bottom:20px}
+.step-dot{width:10px;height:10px;border-radius:50%;background:var(--glass-edge);transition:all .3s}
+.step-dot.active{background:var(--amber);box-shadow:0 0 8px rgba(212,135,58,.6)}
+.step-dot.done{background:var(--moss)}
+.difficulty-tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.72rem;font-family:'JetBrains Mono',monospace;font-weight:600;margin-left:8px}
+.diff-easy{background:rgba(90,122,82,.2);color:var(--moss-light);border:1px solid rgba(90,122,82,.4)}
+.diff-med{background:rgba(212,135,58,.2);color:var(--amber-glow);border:1px solid rgba(212,135,58,.4)}
+.diff-hard{background:rgba(160,64,64,.2);color:#D88080;border:1px solid rgba(160,64,64,.4)}
+.lab-scene{background:linear-gradient(135deg,rgba(44,30,20,.8) 0%,rgba(59,39,32,.6) 100%);border:1px solid var(--glass-edge);border-left:4px solid var(--amber);border-radius:var(--radius);padding:20px 24px;margin-bottom:20px;font-style:italic;color:var(--stone-light);line-height:1.7;font-size:.95rem}
+.scientist-hint-box{background:rgba(90,122,82,.12);border:1px solid rgba(90,122,82,.3);border-radius:var(--radius);padding:14px 18px;font-size:.88rem;color:var(--moss-light);line-height:1.6;margin-bottom:16px;cursor:pointer;transition:all .2s}
+.scientist-hint-box:hover{background:rgba(90,122,82,.18)}
+.question-box{background:rgba(255,255,255,.04);border-radius:var(--radius);padding:20px;margin-bottom:24px}
+.question-text{font-size:1.05rem;color:var(--parchment);font-weight:600;line-height:1.6}
+.choices-grid{display:grid;gap:12px}
+.choice-btn{background:rgba(255,255,255,.04);border:2px solid var(--glass-edge);border-radius:var(--radius);padding:16px 20px;text-align:left;cursor:pointer;transition:all .2s;color:var(--stone-light);font-size:.95rem;line-height:1.5;font-family:'Source Sans 3',sans-serif}
+.choice-btn:hover:not(:disabled){border-color:var(--amber);background:rgba(212,135,58,.08);color:var(--parchment);transform:translateX(4px)}
+.choice-btn.correct{border-color:var(--moss);background:rgba(90,122,82,.15);color:var(--parchment)}
+.choice-btn.partial{border-color:var(--amber);background:rgba(212,135,58,.1);color:var(--parchment)}
+.choice-btn.wrong{border-color:var(--error);background:rgba(160,64,64,.12);color:var(--parchment);animation:shake .4s ease}
+.choice-btn:disabled{cursor:default}
+.feedback-panel{margin-top:16px;padding:18px 22px;border-radius:var(--radius);line-height:1.7;font-size:.95rem;display:none}
+.feedback-panel.show{display:block;animation:fadeIn .3s ease}
+.feedback-panel.correct{background:rgba(90,122,82,.15);border:1px solid rgba(90,122,82,.4)}
+.feedback-panel.partial{background:rgba(212,135,58,.1);border:1px solid rgba(212,135,58,.4)}
+.feedback-panel.wrong{background:rgba(160,64,64,.1);border:1px solid rgba(160,64,64,.4)}
+.feedback-header{font-weight:700;font-size:1rem;margin-bottom:8px}
+.feedback-header.correct{color:var(--moss-light)}
+.feedback-header.partial{color:var(--amber)}
+.feedback-header.wrong{color:#D88080}
+.points-gained{display:inline-block;margin-left:10px;font-family:'JetBrains Mono',monospace;font-size:.85rem;padding:2px 10px;border-radius:20px;background:rgba(212,135,58,.2);color:var(--amber-glow)}
+.hardcore-banner{background:linear-gradient(135deg,rgba(160,64,64,.2) 0%,rgba(100,40,40,.3) 100%);border:2px solid rgba(200,80,80,.5);border-radius:var(--radius);padding:10px 16px;text-align:center;color:#D88080;font-weight:700;font-family:'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;font-size:.85rem;margin-bottom:16px;animation:glow-pulse 2s ease infinite}
+/* BADGES — hidden by default, revealed on earn */
+.badge-item{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:30px;font-size:.85rem;transition:all .3s}
+.badge-item.earned{background:rgba(212,135,58,.15);border:1px solid rgba(212,135,58,.4);color:var(--stone-light);animation:badge-pop .5s ease}
+.badge-item.locked{background:rgba(30,20,15,.6);border:1px dashed rgba(255,255,255,.08);color:rgba(255,255,255,.2);filter:blur(0px)}
+.badge-item.locked .badge-emoji{filter:grayscale(1) opacity(.2)}
+.badge-item.locked .badge-name{color:rgba(255,255,255,.15)}
+.badge-item.locked .badge-desc{color:rgba(255,255,255,.1)}
+.badges-display{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+#badge-notification{position:fixed;top:20px;right:20px;z-index:1000;background:linear-gradient(135deg,var(--oak) 0%,var(--oak-dark) 100%);border:2px solid var(--amber);border-radius:var(--radius-lg);padding:16px 24px;max-width:300px;box-shadow:var(--shadow),var(--glow);display:none;animation:fadeIn .3s ease}
+#badge-notification.show{display:block}
+.badge-notif-title{font-size:.75rem;color:var(--amber);font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.badge-notif-content{display:flex;align-items:center;gap:10px}
+.badge-notif-emoji{font-size:2.2rem}
+.badge-notif-name{font-family:'Playfair Display',serif;font-size:1rem;color:var(--stone-light)}
+.badge-notif-desc{font-size:.82rem;color:var(--stone)}
+.leaderboard-list{margin-top:16px}
+.lb-entry{display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:var(--radius);margin-bottom:8px;transition:background .2s}
+.lb-entry:hover{background:var(--glass)}
+.lb-entry.current-player{background:rgba(212,135,58,.1);border:1px solid rgba(212,135,58,.3)}
+.lb-rank{font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:700;color:var(--stone);min-width:30px}
+.lb-rank.gold{color:#F0C040}.lb-rank.silver{color:#C0C8D0}.lb-rank.bronze{color:#D08060}
+.lb-name{flex:1;font-weight:600;color:var(--stone-light)}
+.lb-badges{font-size:.82rem;color:var(--stone)}
+.lb-score{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--amber-glow)}
+.result-hero{text-align:center;padding:24px 0}
+.result-score{font-family:'JetBrains Mono',monospace;font-size:2.5rem;font-weight:700;color:var(--amber-glow)}
+.result-label{font-size:.9rem;color:var(--stone);margin-top:4px}
+.result-breakdown{display:grid;gap:10px;margin:20px 0}
+.breakdown-item{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:var(--glass);border-radius:var(--radius)}
+.breakdown-label{color:var(--stone-light);font-size:.92rem}
+.breakdown-value{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--amber)}
+.feedback-form{background:var(--glass);border:1px solid var(--glass-edge);border-radius:var(--radius);padding:20px;margin-top:20px}
+.rating-stars{display:flex;gap:8px;margin-top:8px}
+.star-btn{font-size:1.8rem;cursor:pointer;transition:transform .1s;background:none;border:none;line-height:1;filter:grayscale(1) opacity(.4)}
+.star-btn.active{filter:none;transform:scale(1.1)}
+textarea.input-field{resize:vertical;min-height:80px;font-family:'Source Sans 3',sans-serif}
+.tab-bar{display:flex;border-bottom:1px solid var(--glass-edge);margin-bottom:20px;gap:4px}
+.tab-btn{padding:10px 20px;border:none;background:none;color:var(--stone);font-family:'Source Sans 3',sans-serif;font-size:.92rem;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;transition:all .2s}
+.tab-btn.active{color:var(--amber);border-bottom-color:var(--amber)}
+.tab-btn:hover:not(.active){color:var(--stone-light)}
+.missing-badges-notice{background:rgba(160,64,64,.1);border:1px dashed rgba(200,80,80,.4);border-radius:var(--radius);padding:14px 18px;font-size:.88rem;color:#D88080;margin-top:12px}
+.land-acknowledgment{font-size:.78rem;color:var(--stone);text-align:center;padding:16px;border-top:1px solid var(--glass-edge);margin-top:32px;line-height:1.6}
+.progress-section{margin-bottom:16px}
+.progress-bar{height:6px;background:rgba(255,255,255,.1);border-radius:3px;margin:4px 0}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--amber),var(--moss-light));border-radius:3px;transition:width .5s ease}
+@media(max-width:600px){#app{padding:12px}.card{padding:18px}.chapter-grid,.scientist-grid{grid-template-columns:1fr}.feature-grid{grid-template-columns:repeat(2,1fr)}#hud{flex-direction:column;align-items:flex-start;gap:6px}}
+</style>
+</head>
+<body>
+<div id="app">
+<nav id="top-nav" style="display:none">
+  <span class="logo" onclick="goHome()">🔬 Underground Lab</span>
+  <div class="nav-right">
+    <span id="player-tag"></span>
+    <button class="btn btn-secondary btn-sm" onclick="showScreen('screen-leaderboard')">🏆 Board</button>
+    <button class="btn btn-secondary btn-sm" onclick="showScreen('screen-badges')">🎖️ Badges</button>
+  </div>
+</nav>
+<div id="badge-notification">
+  <div class="badge-notif-title">🎉 Badge Unlocked!</div>
+  <div class="badge-notif-content">
+    <span class="badge-notif-emoji" id="notif-emoji"></span>
+    <div><div class="badge-notif-name" id="notif-name"></div><div class="badge-notif-desc" id="notif-desc"></div></div>
+  </div>
+</div>
+
+<!-- LANDING -->
+<div id="screen-landing" class="screen active">
+  <div class="hero">
+    <span class="lab-art">🔬</span>
+    <h1>The Underground Lab</h1>
+    <p class="hero-subtitle">A branching-scenario adventure through Cell Biology. Choose your scientist. Run experiments. Earn hidden badges. Reach exam-level mastery.</p>
+    <button class="btn btn-primary" onclick="showScreen('screen-nickname')" style="font-size:1.1rem;padding:14px 40px;">Enter the Lab →</button>
+  </div>
+  <div class="feature-grid">
+    <div class="feature-item"><span class="fi-icon">🧑‍🔬</span><div class="fi-title">4 Scientist Archetypes</div><div class="fi-desc">Each scientist gives a unique angle on the same experiment</div></div>
+    <div class="feature-item"><span class="fi-icon">📈</span><div class="fi-title">Easy → Exam Level</div><div class="fi-desc">Questions ramp from recall to BMSC220 final exam difficulty</div></div>
+    <div class="feature-item"><span class="fi-icon">🏅</span><div class="fi-title">15 Hidden Badges</div><div class="fi-desc">You won't see them until you've earned them — discover what you've mastered</div></div>
+    <div class="feature-item"><span class="fi-icon">💀</span><div class="fi-title">Hardcore Mode</div><div class="fi-desc">Timer + 3 lives. Speed earns bonus points.</div></div>
+  </div>
+  <div class="land-acknowledgment">We acknowledge this course is delivered on Treaty 6 Territory and the Homeland of the Métis. We pay respect to First Nations and Métis ancestors of this place.</div>
+</div>
+
+<!-- NICKNAME -->
+<div id="screen-nickname" class="screen">
+  <div class="card" style="max-width:520px;margin:60px auto;">
+    <h2 style="margin-bottom:8px;">Welcome, Scientist</h2>
+    <p style="color:var(--stone);margin-bottom:28px;font-size:.95rem;">Choose a lab nickname. It appears on the leaderboard — no real names needed. All scores are anonymous to your classmates.</p>
+    <label style="font-weight:600;color:var(--stone-light);">Your Lab Nickname</label>
+    <input type="text" class="input-field" id="nickname-input" placeholder="e.g. LabRat42, MitoDiva, CRISPRninja" maxlength="24"/>
+    <p style="font-size:.78rem;color:var(--stone);margin-top:6px;">Nicknames only — no personal data collected.</p>
+    <hr class="divider">
+    <div class="mode-toggle" id="hardcore-toggle" onclick="toggleHardcore()">
+      <div class="toggle-switch" id="toggle-switch"></div>
+      <div><div style="font-weight:700;color:var(--stone-light);">💀 Hardcore Mode</div><div style="font-size:.82rem;color:var(--stone);">90-second timer · 3 lives · Speed bonus points</div></div>
+    </div>
+    <button class="btn btn-primary" onclick="submitNickname()" style="width:100%;margin-top:8px;">Begin the Adventure →</button>
+  </div>
+</div>
+
+<!-- CHAPTER SELECT -->
+<div id="screen-chapters" class="screen">
+  <h2 style="margin-bottom:6px;">The Lab — Chapter Select</h2>
+  <p style="color:var(--stone);margin-bottom:6px;font-size:.9rem;">Each chapter ramps from recall to BMSC220 exam-level thinking. Pick a scientist at the start of each.</p>
+  <div id="player-stats-bar" style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:20px;padding:14px 18px;background:var(--glass);border-radius:var(--radius);border:1px solid var(--glass-edge);">
+    <div><div class="hud-label">Total Score</div><div class="hud-value" id="stats-total-score">0</div></div>
+    <div><div class="hud-label">Badges</div><div class="hud-value" id="stats-badges">0 / 15</div></div>
+    <div><div class="hud-label">Chapters Done</div><div class="hud-value" id="stats-chapters">0 / 4</div></div>
+    <div><div class="hud-label">Mode</div><div class="hud-value" id="stats-mode">Normal</div></div>
+  </div>
+  <div class="chapter-grid" id="chapter-grid"></div>
+</div>
+
+<!-- SCIENTIST PICK -->
+<div id="screen-scientist" class="screen">
+  <div id="chapter-intro-header" style="margin-bottom:24px;"></div>
+  <h2 style="margin-bottom:8px;">Choose Your Scientist</h2>
+  <p style="color:var(--stone);margin-bottom:4px;font-size:.9rem;">Each scientist brings a unique perspective. Your choice shapes your hints.</p>
+  <p style="color:var(--amber);font-size:.82rem;font-style:italic;margin-bottom:20px;">Pick a new scientist next chapter — try them all for a hidden badge!</p>
+  <div class="scientist-grid" id="scientist-grid"></div>
+  <div style="margin-top:20px;text-align:center;">
+    <button class="btn btn-primary" id="confirm-scientist-btn" onclick="confirmScientist()" style="display:none;">Enter the Lab with this Scientist →</button>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="screen-game" class="screen">
+  <div id="hardcore-banner" class="hardcore-banner" style="display:none">💀 HARDCORE — <span id="hc-lives-display"></span> lives remaining</div>
+  <div id="hud">
+    <div><div class="hud-label">Chapter</div><div class="hud-value" id="hud-chapter">—</div></div>
+    <div><div class="hud-label">Scientist</div><div class="hud-value" id="hud-scientist">—</div></div>
+    <div><div class="hud-label">Points</div><div class="hud-value" id="hud-points">0</div></div>
+    <div id="hud-timer-wrap" style="display:none"><div class="hud-label">Time</div><div id="timer-display">1:30</div></div>
+    <div id="hud-hearts-wrap" style="display:none"><div class="hud-label">Lives</div><div class="hud-value" id="hud-hearts">❤️❤️❤️</div></div>
+  </div>
+  <div id="game-content"></div>
+</div>
+
+<!-- CHAPTER END -->
+<div id="screen-chapter-end" class="screen">
+  <div class="card">
+    <div class="result-hero">
+      <span style="font-size:4rem;display:block;margin-bottom:12px;" id="end-emoji">🧪</span>
+      <h2 id="end-title">Experiment Complete</h2>
+      <div class="result-score" id="end-score">0</div>
+      <div class="result-label">points this chapter</div>
+    </div>
+    <hr class="divider">
+    <div class="result-breakdown" id="end-breakdown"></div>
+    <div id="end-badges" style="margin:20px 0;"></div>
+    <div id="missed-badges-notice" class="missing-badges-notice" style="display:none"></div>
+    <div class="feedback-form">
+      <h3 style="margin-bottom:12px;">📝 Anonymous Lab Report</h3>
+      <p style="font-size:.85rem;color:var(--stone);margin-bottom:16px;">Completely anonymous — no name or ID collected.</p>
+      <div style="margin-bottom:16px;">
+        <label style="font-weight:600;color:var(--stone-light);font-size:.9rem;">How difficult was this chapter?</label>
+        <div class="rating-stars" id="difficulty-stars">
+          <button class="star-btn" onclick="setRating('difficulty',1)">🧪</button>
+          <button class="star-btn" onclick="setRating('difficulty',2)">🧪</button>
+          <button class="star-btn" onclick="setRating('difficulty',3)">🧪</button>
+          <button class="star-btn" onclick="setRating('difficulty',4)">🧪</button>
+          <button class="star-btn" onclick="setRating('difficulty',5)">🧪</button>
+        </div>
+        <div style="font-size:.75rem;color:var(--stone);margin-top:4px;">1 = Too easy · 5 = Too hard</div>
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="font-weight:600;color:var(--stone-light);font-size:.9rem;">How engaging were the scenarios?</label>
+        <div class="rating-stars" id="engage-stars">
+          <button class="star-btn" onclick="setRating('engage',1)">⭐</button>
+          <button class="star-btn" onclick="setRating('engage',2)">⭐</button>
+          <button class="star-btn" onclick="setRating('engage',3)">⭐</button>
+          <button class="star-btn" onclick="setRating('engage',4)">⭐</button>
+          <button class="star-btn" onclick="setRating('engage',5)">⭐</button>
+        </div>
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="font-weight:600;color:var(--stone-light);font-size:.9rem;">Was any question confusing or unclear?</label>
+        <textarea class="input-field" id="feedback-text" placeholder="Optional — write anything helpful..." style="margin-top:8px;"></textarea>
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="font-weight:600;color:var(--stone-light);font-size:.9rem;">One thing you learned in this chapter:</label>
+        <input type="text" class="input-field" id="feedback-learned" placeholder="In your own words..."/>
+      </div>
+      <button class="btn btn-moss" onclick="submitFeedback()" id="submit-feedback-btn">Submit Anonymous Lab Report</button>
+      <div id="feedback-thanks" style="display:none;color:var(--moss-light);margin-top:10px;font-size:.9rem;">✓ Received. Thank you!</div>
+    </div>
+    <hr class="divider">
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="goHome()">← Back to Chapters</button>
+      <button class="btn btn-secondary" onclick="replayChapter()">🔄 Replay</button>
+    </div>
+  </div>
+</div>
+
+<!-- BADGES -->
+<div id="screen-badges" class="screen">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+    <h2>Your Badge Collection</h2>
+    <button class="btn btn-secondary btn-sm" onclick="goHome()">← Back</button>
+  </div>
+  <p style="color:var(--stone);font-size:.88rem;margin-bottom:16px;">Badges are <strong>hidden until earned</strong> — you discover what you've mastered as you play.</p>
+  <div id="badges-grid"></div>
+</div>
+
+<!-- LEADERBOARD -->
+<div id="screen-leaderboard" class="screen">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+    <h2>🏆 Lab Leaderboard</h2>
+    <button class="btn btn-secondary btn-sm" onclick="goHome()">← Back</button>
+  </div>
+  <p style="color:var(--stone);font-size:.88rem;margin-bottom:16px;">Nicknames only. No personal data collected.</p>
+  <div id="leaderboard-content"></div>
+</div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const SCIENTISTS = [
+  {id:"microscopist",name:"Dr. Iris Lens",title:"The Microscopist",emoji:"🔬",description:"You see the world through lenses. Interpreting visual data and choosing imaging techniques is your superpower.",bonus:"+50% on microscopy & structure questions"},
+  {id:"biochemist",name:"Dr. Chem Bondi",title:"The Biochemist",emoji:"⚗️",description:"Molecules are your friends. You speak in bonds, gradients, and reaction rates.",bonus:"+50% on membrane & molecular questions"},
+  {id:"geneticist",name:"Dr. Gene Helix",title:"The Geneticist",emoji:"🧬",description:"DNA is your map. You navigate chromatin and gene regulation like others navigate streets.",bonus:"+50% on DNA, RNA & gene expression questions"},
+  {id:"cellbiologist",name:"Dr. Orga Nella",title:"The Cell Biologist",emoji:"🦠",description:"You think in organelles and pathways. The whole cell is your domain.",bonus:"+50% on endomembrane & cell cycle questions"}
+];
+
+// 15 badges — all hidden until earned
+const BADGES = [
+  {id:"first_pipette",name:"First Pipette",emoji:"🧪",desc:"Complete your first experiment"},
+  {id:"keen_eye",name:"Keen Eye",emoji:"👁️",desc:"Complete Chapter 1: Microscopy"},
+  {id:"membrane_master",name:"Membrane Master",emoji:"🫧",desc:"Complete Chapter 2: Membranes"},
+  {id:"dna_decoder",name:"DNA Decoder",emoji:"🧬",desc:"Complete Chapter 3: DNA & Nucleus"},
+  {id:"traffic_controller",name:"Traffic Controller",emoji:"📦",desc:"Complete Chapter 4: Endomembrane"},
+  {id:"speed_demon",name:"Speed Pipetter",emoji:"⚡",desc:"Complete a chapter in Hardcore Mode"},
+  {id:"lab_veteran",name:"Lab Veteran",emoji:"🏅",desc:"Play all 4 chapters"},
+  {id:"nobel_contender",name:"Nobel Contender",emoji:"🏆",desc:"Score 100% on any chapter"},
+  {id:"versatile",name:"Versatile Scientist",emoji:"🌟",desc:"Play as 3 different scientists"},
+  {id:"feedback_giver",name:"Lab Critic",emoji:"📝",desc:"Submit anonymous feedback"},
+  {id:"exam_ready",name:"Exam Ready",emoji:"🎓",desc:"Score ≥80% on 3 different chapters"},
+  {id:"okazaki",name:"Okazaki Scholar",emoji:"🔗",desc:"Answer all DNA replication questions correctly"},
+  {id:"no_mistakes",name:"Perfect Streak",emoji:"💎",desc:"Answer 5 consecutive questions correctly"},
+  {id:"hardcore_ace",name:"Hardcore Ace",emoji:"💀",desc:"Score ≥80% in Hardcore Mode"},
+  {id:"curiosity",name:"Curious Mind",emoji:"🔍",desc:"Reveal hints in 10 different scenarios"}
+];
+
+// ============================================================
+// CHAPTERS — 5 questions each, ramping Easy → Exam level
+// ============================================================
+const CHAPTERS = [
+  // ======================================================
+  // CHAPTER 1: MICROSCOPY
+  // ======================================================
+  {
+    id:1,title:"Visualizing Cells Through Microscopy",emoji:"🔬",
+    labSetup:"You arrive at the underground lab. Vintage microscopes line oak shelves under warm amber lights. The smell of immersion oil and old textbooks fills the air. Dr. Chen hands you a sample of green algae. 'Before you can study the cell,' she says, 'you must learn to SEE it.'",
+    scientist_intros:{microscopist:"As the lab microscopist, these instruments are old friends. You feel immediately at home.",biochemist:"As a biochemist, microscopy is a tool — understanding its limits helps you design better experiments.",geneticist:"You've used fluorescence microscopy to track gene expression. Now let's go deeper.",cellbiologist:"Every organelle you've ever loved was discovered through a microscope. Time to honour the craft."},
+    scenarios:[
+      {
+        id:"ch1_q1",title:"Q1: What is Magnification?",difficulty:"easy",
+        setup:"A first-year student picks up a microscope and asks: 'What does magnification actually mean — is it the same as seeing more detail?'",
+        question:"Which statement BEST defines magnification and distinguishes it from resolution?",
+        choices:[
+          {text:"Magnification is how much an image is enlarged; resolution is the ability to distinguish two nearby points as separate",outcome:"best",feedback:"Correct! Magnification = apparent enlargement. Resolution = minimum distance between two points that can be seen as distinct. You can magnify an image until it's huge, but if resolution is poor, you just see bigger blurs. A standard light microscope resolution is ~0.2 µm.",points:100},
+          {text:"Magnification and resolution are the same thing — more magnification always means more detail",outcome:"wrong",feedback:"This is the classic misconception. You can magnify an image 10,000× but if your resolution is poor, you just see a larger blurry blob. Resolution is physically limited by the wavelength of the imaging particle — independent of magnification.",points:20},
+          {text:"Magnification refers to the size of the sample being studied",outcome:"wrong",feedback:"Magnification refers to apparent enlargement of the IMAGE, not the actual size of the object. The object stays the same size!",points:15},
+          {text:"Resolution is how bright an image appears under the microscope",outcome:"wrong",feedback:"Resolution is about spatial detail — the minimum distance between two points you can distinguish as separate. Brightness is a separate property controlled by light intensity and detector sensitivity.",points:15}
+        ],
+        scientist_hint:{microscopist:"💡 Think of a photo printed at poster size — enlarged (magnified) but pixelated (poor resolution).",biochemist:"💡 Resolution is tied to wavelength: d = 0.61λ/NA. Short λ → better resolution.",geneticist:"💡 You use resolution-limiting microscopy when you image chromatin — you know exactly where this breaks down.",cellbiologist:"💡 Electron microscopes gave us the first clear images of organelles because of superior resolution, not just magnification."}
+      },
+      {
+        id:"ch1_q2",title:"Q2: Choosing the Right Microscope",difficulty:"easy",
+        setup:"Your colleague has a 0.5 µm mystery particle from river water and needs maximum structural detail right away.",
+        question:"Which microscopy technique provides the highest resolution for internal structural detail?",
+        choices:[
+          {text:"Brightfield light microscopy — quick and always available",outcome:"partial",feedback:"Brightfield has a resolution limit of ~0.2 µm — a 0.5 µm particle would be barely visible with minimal structural detail. It's live-compatible but not ideal for fine structure.",points:60},
+          {text:"Transmission Electron Microscopy (TEM) — uses electrons for ~0.1 nm resolution",outcome:"best",feedback:"TEM uses electrons (~200,000× shorter wavelength than light), giving resolution down to 0.1 nm. At 0.5 µm you'd see membrane layers, ribosomes, everything. This is the gold standard for fine internal structure.",points:200},
+          {text:"Scanning Electron Microscopy (SEM) — for 3D surface views",outcome:"good",feedback:"SEM is excellent for surface topology at nanoscale resolution, but shows only the OUTSIDE of the structure. For internal detail, TEM wins.",points:120},
+          {text:"Fluorescence microscopy — label and light it up",outcome:"partial",feedback:"Fluorescence needs a target to label (you don't know what it is), and is limited to ~0.2 µm resolution in conventional form. Powerful for live cells and known targets, not mystery particles.",points:70}
+        ],
+        scientist_hint:{microscopist:"💡 Resolution priority: wavelength of imaging particle. Electrons ≪ light photons.",biochemist:"💡 The de Broglie wavelength of electrons is ~0.004 nm. Compare with visible light: 400–700 nm.",geneticist:"💡 What microscopy can see individual DNA strands (2 nm diameter)?",cellbiologist:"💡 TEM revealed organelle ultrastructure for the first time in the 1950s."}
+      },
+      {
+        id:"ch1_q3",title:"Q3: Reading Micrographs",difficulty:"medium",
+        setup:"Two micrographs of the same algae arrive: Image A has a white background with coloured stained structures. Image B is crisp black-and-white showing membrane bilayers at nanometre scale.",
+        question:"What technique produced each image? (BMSC220 exam style)",
+        choices:[
+          {text:"A = brightfield (stained); B = TEM",outcome:"best",feedback:"White background + colour = brightfield with chemical stain (H&E, toluidine blue). Black-and-white + membrane bilayer detail = TEM. Each technique has a distinctive visual fingerprint.",points:200},
+          {text:"A = fluorescence; B = TEM",outcome:"partial",feedback:"TEM for B is right. But fluorescence has a DARK background with glowing structures — not a white background. A is brightfield with chemical stain.",points:90},
+          {text:"A = SEM; B = fluorescence",outcome:"wrong",feedback:"SEM produces greyscale 3D surface images, not white-background colour images. Fluorescence has dark background with glowing spots.",points:20},
+          {text:"A = TEM; B = SEM",outcome:"wrong",feedback:"TEM is black-and-white with internal detail. SEM shows external surface topology in greyscale. Neither matches these descriptions.",points:20}
+        ],
+        scientist_hint:{microscopist:"💡 Diagnostic: background colour, 2D internal vs 3D surface, greyscale vs colour.",biochemist:"💡 Chemical stains (H&E, toluidine blue) = colour on white. Electrons = greyscale.",geneticist:"💡 GFP = glowing colour on a dark background. That dark background is the fluorescence signature.",cellbiologist:"💡 Membrane bilayer at nanometre scale: only TEM resolves this."}
+      },
+      {
+        id:"ch1_q4",title:"Q4: Live Cell Imaging",difficulty:"medium",
+        setup:"You need to watch a cell divide over 4 hours and track structures 0.3 µm in size. The cell must remain ALIVE throughout.",
+        question:"Which approach is most appropriate? (This mirrors a BMSC220 exam scenario)",
+        choices:[
+          {text:"TEM — maximum resolution and detail",outcome:"wrong",feedback:"TEM requires chemically fixed, dehydrated cells in a vacuum. Cells MUST be dead. Live time-lapse is fundamentally impossible.",points:20},
+          {text:"Fluorescence microscopy with GFP-fusion proteins or live-cell dyes",outcome:"best",feedback:"Correct! Fluorescence microscopy can image LIVE cells. GFP-tagged proteins or live-compatible dyes allow tracking over time. Resolution (~0.2 µm) is adequate for 0.3 µm structures. This is the standard approach for live-cell division imaging.",points:200},
+          {text:"Brightfield only — least cell stress",outcome:"partial",feedback:"Brightfield IS live-compatible, but 0.3 µm structures will be effectively invisible without contrast enhancement. Phase-contrast or DIC variants would help significantly.",points:70},
+          {text:"SEM — 3D images over time",outcome:"wrong",feedback:"SEM requires gold-coating in a vacuum. Cells must be dead. No live imaging is possible with SEM.",points:20}
+        ],
+        scientist_hint:{microscopist:"💡 Key: LIVE + TIME-LAPSE. Which techniques are compatible with living cells?",biochemist:"💡 Sample prep is everything. What state must cells be in for each technique?",geneticist:"💡 GFP earned the 2008 Nobel Prize specifically because it enabled live-cell gene product imaging.",cellbiologist:"💡 Fluorescence live-cell imaging is the backbone of modern cell biology research."}
+      },
+      {
+        id:"ch1_q5",title:"Q5: Exam-Level — FRAP Interpretation",difficulty:"hard",
+        setup:"[BMSC220 Final Exam style] You perform FRAP (Fluorescence Recovery After Photobleaching) on a plasma membrane protein. After bleaching a spot, fluorescence recovers in 45 seconds. You repeat with cells treated with an actin-depolymerising drug. Recovery is faster.",
+        question:"What do these two results together reveal about membrane protein mobility?",
+        choices:[
+          {text:"The protein diffuses freely; actin cortex normally restricts its lateral movement",outcome:"best",feedback:"Excellent! FRAP measures lateral diffusion. Faster recovery after actin depolymerisation means actin normally CONSTRAINS protein movement — the 'picket fence' model. Transmembrane proteins are corralled by membrane-associated actin. This is an exam-level integrative interpretation of FRAP data.",points:200},
+          {text:"The protein is newly synthesised to replace bleached molecules; actin helps synthesis",outcome:"wrong",feedback:"New protein synthesis takes hours, not 45 seconds. FRAP reports lateral diffusion of existing unbleached proteins, not synthesis.",points:20},
+          {text:"Actin depolymerisation destroys the membrane, so new membrane flows in faster",outcome:"wrong",feedback:"Actin depolymerisation doesn't destroy the membrane — it removes the cortical scaffold. The membrane remains intact; only protein mobility changes.",points:20},
+          {text:"Both results prove the membrane is a solid structure with fixed protein positions",outcome:"wrong",feedback:"If membrane proteins were fixed, there would be NO recovery at all. Recovery = lateral mobility. The fluid mosaic model is supported, with actin providing a corralling effect.",points:20}
+        ],
+        scientist_hint:{microscopist:"💡 FRAP speed = diffusion coefficient. Faster recovery = less restricted movement.",biochemist:"💡 Think picket fence model: transmembrane protein 'posts' tethered to actin 'fences'.",geneticist:"💡 FRAP has been used on nuclear proteins too — you might have seen this in chromatin dynamics studies.",cellbiologist:"💡 The actin cortex acts as a corralling fence for membrane proteins. Removing it = faster diffusion."}
+      }
+    ]
+  },
+  // ======================================================
+  // CHAPTER 2: BIOLOGICAL MEMBRANES
+  // ======================================================
+  {
+    id:2,title:"Biological Membranes",emoji:"🫧",
+    labSetup:"The membrane station is lined with model bilayers, phospholipid mixtures, and a temperature bath. Your mentor sets down a coffee. 'The membrane is not a wall,' she says. 'It is a decision made in lipids.'",
+    scientist_intros:{microscopist:"Membranes are famously hard to image. You appreciate the elegance of the techniques that made it possible.",biochemist:"Phospholipids, cholesterol, fatty acids — this is your native language. Time to speak it.",geneticist:"Membrane proteins are encoded by ~30% of the genome. This isn't just chemistry — it's gene expression.",cellbiologist:"The fluid mosaic model is the foundation. Time to test it."},
+    scenarios:[
+      {
+        id:"ch2_q1",title:"Q1: Membrane Composition Basics",difficulty:"easy",
+        setup:"A student asks: 'What is the basic structure of a biological membrane?'",
+        question:"Which statement BEST describes the fluid mosaic model?",
+        choices:[
+          {text:"A rigid lipid bilayer with permanently fixed proteins acting as structural pillars",outcome:"wrong",feedback:"This describes the OLD model. The fluid mosaic model (Singer & Nicolson, 1972) emphasises that the bilayer is a FLUID — proteins and lipids can move laterally within each leaflet.",points:20},
+          {text:"A fluid phospholipid bilayer in which proteins are embedded and can move laterally",outcome:"best",feedback:"Correct! The fluid mosaic model: phospholipids form a bilayer, proteins are embedded ('mosaic'), and both can diffuse laterally ('fluid'). This was established by FRAP experiments showing lateral mobility.",points:200},
+          {text:"A single layer of phospholipids with proteins bound only to the outer surface",outcome:"wrong",feedback:"Membranes are BILAYERS (two leaflets). Proteins can be peripheral (surface-bound) OR integral (spanning the bilayer). A single layer is not a biological membrane.",points:20},
+          {text:"A protein scaffold filled with lipid molecules to maintain rigidity",outcome:"wrong",feedback:"The lipid bilayer is the structural foundation — proteins are embedded in it. Not the other way around.",points:20}
+        ],
+        scientist_hint:{microscopist:"💡 Freeze-fracture EM first visualised transmembrane proteins as particles within the bilayer.",biochemist:"💡 Phospholipids: hydrophilic head + 2 hydrophobic tails → spontaneous bilayer in aqueous environment.",geneticist:"💡 ~30% of human genes encode membrane proteins — they're not passive structures.",cellbiologist:"💡 Fluid mosaic: lipids AND proteins move laterally. Confirmed by cell fusion and FRAP experiments."}
+      },
+      {
+        id:"ch2_q2",title:"Q2: Membrane Fluidity",difficulty:"easy",
+        setup:"You're designing a liposome for drug delivery that must stay fluid at 4°C storage temperature without becoming rigid.",
+        question:"Which phospholipid modification BEST maintains fluidity at 4°C?",
+        choices:[
+          {text:"Long, saturated fatty acid tails — maximum van der Waals interactions",outcome:"wrong",feedback:"Saturated fatty acids pack tightly (no kinks!) → rigid membrane at low temperature. This is why butter is solid in your fridge.",points:20},
+          {text:"Short, unsaturated fatty acid tails — double-bond kinks prevent tight packing",outcome:"best",feedback:"Unsaturated fatty acids have cis double bonds that create kinks, preventing tight packing and maintaining fluidity. Shorter tails reduce van der Waals interactions further. Cold-water fish membranes are rich in unsaturated fatty acids for exactly this reason.",points:200},
+          {text:"Adding cholesterol to prevent membrane breakdown",outcome:"partial",feedback:"Cholesterol is a fluidity BUFFER. At LOW temperatures it actually INCREASES fluidity by preventing phospholipid packing. A valid approach, but modifying the fatty acid composition is the more direct solution.",points:120},
+          {text:"Replacing phospholipids with sphingomyelin for stability",outcome:"wrong",feedback:"Sphingomyelin has longer, more saturated fatty acids than most phospholipids — it forms LESS fluid domains (lipid rafts). The opposite of what you need.",points:20}
+        ],
+        scientist_hint:{microscopist:"💡 Membrane phase transitions (gel → liquid) can be visualised with certain fluorescent lipid probes.",biochemist:"💡 Cis double bonds create ~30° bends in fatty acid chains. Kinks prevent packing.",geneticist:"💡 Desaturase enzymes modify fatty acid saturation — their expression is regulated in response to temperature.",cellbiologist:"💡 Homeoviscous adaptation: cells adjust membrane composition to maintain constant fluidity across temperatures."}
+      },
+      {
+        id:"ch2_q3",title:"Q3: Integral vs Peripheral Proteins",difficulty:"medium",
+        setup:"Your lab characterises a new membrane protein. It spans the bilayer 7 times, binds an extracellular ligand, and activates intracellular G proteins. You need to classify it correctly for a grant application.",
+        question:"What class of membrane protein is this? (Linked to BMSC220 Q8 on integral protein functions)",
+        choices:[
+          {text:"A peripheral membrane protein attached to the lipid headgroups",outcome:"wrong",feedback:"Peripheral proteins associate with the membrane surface — they have NO transmembrane segments. A protein spanning the bilayer 7 times is an integral transmembrane protein.",points:20},
+          {text:"A G protein-coupled receptor (GPCR) — 7TM is the defining signature",outcome:"best",feedback:"7 transmembrane helices + extracellular ligand binding + G protein activation = GPCR. This is the largest receptor family in humans (~800 genes). ~34% of FDA-approved drugs target GPCRs. This is an integral membrane protein acting as a receptor (one of the functions from BMSC220 Q8).",points:200},
+          {text:"A ligand-gated ion channel",outcome:"partial",feedback:"Ion channels CAN be integral transmembrane proteins, but 7TM with G-protein coupling is the GPCR signature, not an ion channel architecture. Ion channels form aqueous pores from multiple subunits.",points:70},
+          {text:"A lipid-anchored protein with a GPI anchor",outcome:"wrong",feedback:"GPI-anchored proteins attach via a lipid modification to the OUTER leaflet. They have NO transmembrane helices.",points:20}
+        ],
+        scientist_hint:{microscopist:"💡 Cryo-EM now resolves GPCR structures at near-atomic resolution. The 7-helix barrel is unmistakable.",biochemist:"💡 7 hydrophobic helices, each ~20 amino acids, crossing the bilayer. Count the passes.",geneticist:"💡 Odorant receptors are GPCRs. Rhodopsin is a GPCR. The adrenaline receptor is a GPCR.",cellbiologist:"💡 Integral protein functions (BMSC220 Q8): channels, transporters, receptors, enzymes. GPCRs = receptors."}
+      },
+      {
+        id:"ch2_q4",title:"Q4: Membrane Transport",difficulty:"medium",
+        setup:"A drug must cross the plasma membrane to enter the cytoplasm. It is a small, uncharged, hydrophobic molecule.",
+        question:"How does this molecule most likely cross the membrane? (BMSC220 Final Exam style)",
+        choices:[
+          {text:"Through a protein channel — all transport requires a protein",outcome:"wrong",feedback:"Protein channels transport hydrophilic, charged molecules (ions, glucose) that CANNOT cross the lipid bilayer on their own. Small hydrophobic molecules don't need channels.",points:20},
+          {text:"By simple diffusion directly through the lipid bilayer — no protein required",outcome:"best",feedback:"Small, uncharged, hydrophobic molecules (O₂, CO₂, steroid hormones, lipid-soluble drugs) dissolve into and pass through the lipid bilayer by simple diffusion. No protein transporter needed. This is why lipid-soluble drugs cross membranes easily.",points:200},
+          {text:"By active transport using ATP hydrolysis",outcome:"wrong",feedback:"Active transport uses energy (ATP) to move molecules AGAINST their concentration gradient — typically polar or charged molecules. A hydrophobic molecule moving down its gradient doesn't require energy expenditure.",points:20},
+          {text:"By endocytosis — the membrane engulfs the molecule",outcome:"partial",feedback:"Endocytosis CAN bring substances into cells, but it's used for large molecules, particles, or membrane-bound receptors. Small hydrophobic molecules diffuse through the bilayer directly — no endocytosis needed.",points:50}
+        ],
+        scientist_hint:{microscopist:"💡 Lipid bilayers are surprisingly selective barriers. Hydrophobic molecules love them; charged molecules hate them.",biochemist:"💡 Partition coefficient: hydrophobic drugs have high lipid solubility → cross membranes readily.",geneticist:"💡 Steroid hormones (hydrophobic) cross membranes freely to reach nuclear receptors. That's why they work.",cellbiologist:"💡 The four transport modes: simple diffusion, facilitated diffusion, active transport, co-transport."}
+      },
+      {
+        id:"ch2_q5",title:"Q5: Exam-Level — Nuclear Envelope",difficulty:"hard",
+        setup:"[BMSC220 Final Exam — Q7 style] A student claims: 'The nuclear envelope is just like the plasma membrane, so molecular movement through it must also be bidirectional.'",
+        question:"Which statement CORRECTLY describes the nuclear envelope's structure and transport? (cf. BMSC220 Q7)",
+        choices:[
+          {text:"The nuclear envelope is a single membrane with pores; transport is bidirectional",outcome:"wrong",feedback:"The nuclear envelope is a DOUBLE membrane (inner + outer), not single. The outer membrane is continuous with RER and is covered with ribosomes. Transport through pores is selective and regulated, not simply bidirectional by diffusion.",points:20},
+          {text:"The nuclear envelope consists of two membranes; the outer is continuous with RER; pores allow SELECTIVE bidirectional transport regulated by importins/exportins",outcome:"best",feedback:"This is the complete and correct answer matching BMSC220 Q7. Outer membrane = RER-continuous + ribosome-covered. Inner membrane = faces nucleoplasm. Nuclear pore complexes regulate bidirectional traffic: importins carry cargo IN, exportins carry cargo OUT. Transport is selective, not passive.",points:200},
+          {text:"The nuclear envelope is a pair of membranes; molecular movement through pores is UNIDIRECTIONAL only (import)",outcome:"wrong",feedback:"This matches BMSC220 Q7's FALSE option D. Nuclear pores transport BOTH import (proteins, histones, transcription factors) AND export (mRNA, ribosomal subunits). It is bidirectional, just regulated.",points:20},
+          {text:"The nuclear envelope separates DNA from cytoplasm but has no pores — molecules cross by diffusion",outcome:"wrong",feedback:"Nuclear pore complexes (NPCs) are real, large (~120 MDa) structures. Small molecules diffuse; large proteins/RNA require active NPC-mediated transport.",points:20}
+        ],
+        scientist_hint:{microscopist:"💡 Nuclear pores are visible in TEM — 8-fold symmetric rings in the nuclear envelope.",biochemist:"💡 NPCs: 120 MDa complexes, ~30 different nucleoporins. Active transport uses Ran-GTP gradient.",geneticist:"💡 mRNA export: the mRNA must be processed (5' cap, poly-A, spliced) before it's exported via NPCs.",cellbiologist:"💡 BMSC220 Q7: outer membrane = covered with ribosomes, continuous with RER. That's the key structural fact."}
+      }
+    ]
+  },
+  // ======================================================
+  // CHAPTER 3: DNA, CHROMOSOMES & THE NUCLEUS
+  // ======================================================
+  {
+    id:3,title:"DNA, Chromosomes & the Interphase Nucleus",emoji:"🧬",
+    labSetup:"The nucleus room is cool and hushed. A glass model of a nucleus sits centre bench — 6 µm across, containing 2 metres of DNA. 'And it can still be READ,' your guide whispers. Today you'll push to BMSC220 exam level.",
+    scientist_intros:{microscopist:"Super-resolution microscopy revealed chromatin's 3D architecture. This is your territory.",biochemist:"Histone modifications, methylation — biochemistry IS the gene regulation story.",geneticist:"Welcome home. Chromatin, expression, the nucleus — you've trained your whole career for this.",cellbiologist:"The nucleus isn't just storage — it's the command centre with its own internal geography."},
+    scenarios:[
+      {
+        id:"ch3_q1",title:"Q1: DNA Structure Basics",difficulty:"easy",
+        setup:"A first-year student in the lab asks about Chargaff's rules, which you need to recall before tackling the harder questions. (Directly tested in BMSC220 Q66)",
+        question:"Which result is CONSISTENT with Chargaff's rules? (BMSC220 Final Exam Q66)",
+        choices:[
+          {text:"A = G and G = T",outcome:"wrong",feedback:"This would mean all four bases are equal — not what Chargaff found. Purines ≠ pyrimidines within each pair.",points:20},
+          {text:"A + G = C + T (purines = pyrimidines)",outcome:"best",feedback:"Correct! Chargaff's rules: A pairs with T (A=T) and G pairs with C (G=C). Therefore A+G = C+T. This is the mathematical consequence of Watson-Crick base pairing. This is BMSC220 Q66 answer B.",points:200},
+          {text:"A + T = G + T",outcome:"wrong",feedback:"This would be inconsistent — T appears on both sides, and A+T ≠ G+T unless A=G, which Chargaff's rules don't predict.",points:20},
+          {text:"A + C = G + C",outcome:"wrong",feedback:"This would imply A=G, which is wrong. Chargaff's rules are about complementary pairing: A=T and G=C, which gives A+G=C+T (purines = pyrimidines).",points:20}
+        ],
+        scientist_hint:{microscopist:"💡 X-ray crystallography data + Chargaff's rules led Watson & Crick to the double helix in 1953.",biochemist:"💡 A=T: 2 hydrogen bonds. G≡C: 3 hydrogen bonds. This is why GC-rich DNA melts at higher temperatures.",geneticist:"💡 Chargaff's rules: A=T, G=C. Therefore A+G (purines) = T+C (pyrimidines).",cellbiologist:"💡 A single-stranded DNA (like ΦX174 phage) does NOT obey Chargaff's rules — because there's no complementary strand."}
+      },
+      {
+        id:"ch3_q2",title:"Q2: DNA Denaturation",difficulty:"easy",
+        setup:"You heat a DNA sample above its melting temperature. A student asks what 'denaturation' means and whether it's permanent. (BMSC220 Q4 style)",
+        question:"Which statement about DNA denaturation is FALSE? (BMSC220 Final Q4 style)",
+        choices:[
+          {text:"Denaturation separates complementary DNA strands",outcome:"wrong",feedback:"This is TRUE — denaturation does separate strands by breaking hydrogen bonds. This is NOT the false statement.",points:30},
+          {text:"Denaturation disrupts hydrogen bonds between complementary base pairs",outcome:"wrong",feedback:"This is TRUE — hydrogen bonds hold the double helix together, and heat disrupts them. This is not the false statement.",points:30},
+          {text:"Denaturation results in the formation of Okazaki fragments",outcome:"best",feedback:"This is FALSE — and is the BMSC220 Q4 answer D. Okazaki fragments are short DNA pieces made on the lagging strand during REPLICATION, not denaturation. Denaturation just separates strands; it has nothing to do with Okazaki fragments.",points:200},
+          {text:"Denaturation is reversible under appropriate conditions",outcome:"wrong",feedback:"This is TRUE — slow cooling after denaturation allows complementary strands to re-anneal (renaturation/hybridisation). This principle underpins PCR. Not the false statement.",points:30}
+        ],
+        scientist_hint:{microscopist:"💡 Denaturation and renaturation are the basis of Southern blotting and hybridisation techniques.",biochemist:"💡 Okazaki fragments = lagging strand synthesis artefact. Denaturation = thermal strand separation. Completely different processes.",geneticist:"💡 PCR uses repeated denaturation (94°C) and annealing cycles. If denaturation were irreversible, PCR would be impossible.",cellbiologist:"💡 Remember: Okazaki fragments come from DNA REPLICATION on the lagging strand. They have nothing to do with denaturation."}
+      },
+      {
+        id:"ch3_q3",title:"Q3: Chromatin Organisation",difficulty:"medium",
+        setup:"You're asked about hierarchical chromosome organisation in a BMSC220-style exam question. (Mirrors Q10)",
+        question:"Which sequence represents the CORRECT hierarchy from lowest to highest level of organisation? (BMSC220 Q10)",
+        choices:[
+          {text:"Chromatin fibre → nucleosome → DNA double helix → chromosome",outcome:"wrong",feedback:"The order is reversed at multiple levels. DNA double helix is the LOWEST level of organisation, and chromosome is the HIGHEST.",points:20},
+          {text:"DNA double helix → nucleosome → chromatin fibre → chromosome",outcome:"best",feedback:"Correct! BMSC220 Q10 answer B. DNA double helix wraps around histone octamers to form nucleosomes (10 nm 'beads on a string'), which coil into 30 nm chromatin fibres, which further compact into chromosomes.",points:200},
+          {text:"Nucleosome → chromatin fibre → chromosome → DNA double helix",outcome:"wrong",feedback:"DNA double helix is the most basic level — it should come FIRST, not last. The hierarchy goes from molecular to cellular scale.",points:20},
+          {text:"DNA double helix → chromosome → nucleosome → chromatin fibre",outcome:"wrong",feedback:"Nucleosomes and chromatin fibres are INTERMEDIATE levels between DNA and chromosome, not above it.",points:20}
+        ],
+        scientist_hint:{microscopist:"💡 Each level of compaction can be visualised: 10 nm beads by EM, 30 nm fibre by EM, metaphase chromosomes by light microscopy.",biochemist:"💡 Nucleosome = 146 bp DNA + histone octamer (2× H2A, H2B, H3, H4). H1 linker histone seals the structure.",geneticist:"💡 The four levels: DNA helix → nucleosome → 30nm fibre → chromosome. BMSC220 Q10 tests this directly.",cellbiologist:"💡 During S phase, chromatin is decondensed (euchromatin) for replication. During mitosis, it's maximally condensed."}
+      },
+      {
+        id:"ch3_q4",title:"Q4: Gene Expression Regulation",difficulty:"medium",
+        setup:"A researcher finds that heterochromatin regions near the nuclear periphery contain genes that are silenced. Another researcher shows that a transcription factor controls dozens of genes across the genome. (BMSC220 Q5 style)",
+        question:"Which statement about gene expression control is TRUE? (BMSC220 Final Q5)",
+        choices:[
+          {text:"Each transcription factor controls only one specific gene",outcome:"wrong",feedback:"FALSE. A single transcription factor can bind numerous sites across the genome, controlling many different genes simultaneously (BMSC220 Q5B). This is how a single signal cascades to affect hundreds of genes.",points:20},
+          {text:"A single gene can only be controlled by one regulatory DNA site",outcome:"wrong",feedback:"FALSE. A single gene can be controlled by MANY different DNA regulatory sites binding various transcription factors (BMSC220 Q5A). This combinatorial control creates tremendous regulatory flexibility.",points:20},
+          {text:"All of the following are true: a single gene can be controlled by many regulatory sites; a single TF can control many genes; each cell type has a characteristic TF complement",outcome:"best",feedback:"Correct! All three are true — this is BMSC220 Q5 answer D ('All of these answers are correct'). This highlights the combinatorial logic of gene regulation: many-to-many relationships between regulatory factors and genes.",points:200},
+          {text:"Gene expression is controlled only by DNA methylation patterns",outcome:"wrong",feedback:"DNA methylation is ONE mechanism. Gene expression is regulated by: chromatin remodelling, histone modifications, transcription factors, enhancers/silencers, DNA methylation, non-coding RNAs, and post-transcriptional mechanisms.",points:20}
+        ],
+        scientist_hint:{microscopist:"💡 Chromatin state (open/closed) can be mapped genome-wide by ATAC-seq or DNase-seq.",biochemist:"💡 Transcription factors bind short DNA sequences (6-12 bp). Combinatorial binding of multiple TFs = enormous specificity.",geneticist:"💡 BMSC220 Q5: all three options (A, B, C) are correct → D is the answer.",cellbiologist:"💡 Each cell type has a unique TF complement that defines its gene expression pattern and identity."}
+      },
+      {
+        id:"ch3_q5",title:"Q5: Exam-Level — Epigenetics & Imprinting",difficulty:"hard",
+        setup:"[BMSC220 Final Exam Q22 & Q79 style] A geneticist discovers that a particular allele is active when inherited from the mother but silent when inherited from the father — regardless of its DNA sequence.",
+        question:"What phenomenon explains this? And what type of inheritance is it? (BMSC220 Q22 + Q79)",
+        choices:[
+          {text:"Genomic imprinting — an epigenetic mechanism where expression depends on parental origin",outcome:"best",feedback:"Correct! BMSC220 Q22 answer A. Genomic imprinting is when the same DNA sequence is expressed differently depending on whether it came from the sperm or egg. It's mediated by epigenetic marks (DNA methylation, histone modifications) set in the germline. This is also epigenetic inheritance (BMSC220 Q79D): inherited characteristics NOT strictly dependent on DNA sequence.",points:200},
+          {text:"A mutation in the allele inherited from the father that silences it",outcome:"wrong",feedback:"If it were a mutation, the sequence would differ between maternal and paternal alleles. Imprinting affects IDENTICAL sequences differently based on parental origin — no mutation required.",points:20},
+          {text:"Random X-inactivation affecting autosomal genes",outcome:"wrong",feedback:"X-inactivation is specifically for X chromosomes, not autosomes. It's also random (either the maternal or paternal X is inactivated in each cell). Imprinting is non-random — always the same parental allele.",points:20},
+          {text:"Alternative splicing producing different protein isoforms from each allele",outcome:"wrong",feedback:"Alternative splicing produces different mRNA from the same gene, but both alleles would still be transcribed. Genomic imprinting specifically SILENCES one allele while leaving the other active.",points:20}
+        ],
+        scientist_hint:{microscopist:"💡 Imprinted loci show differential DNA methylation visible by bisulfite sequencing.",biochemist:"💡 Methylation of CpG islands in the promoter = gene silencing. The imprinting mark is set in gametes and maintained through development.",geneticist:"💡 BMSC220 Q22 = genomic imprinting (A). BMSC220 Q79 = epigenetic inheritance (D: not strictly dependent on DNA sequence).",cellbiologist:"💡 Classic imprinted genes: IGF2 (expressed from paternal allele), H19 (expressed from maternal allele)."}
+      }
+    ]
+  },
+  // ======================================================
+  // CHAPTER 4: DNA REPLICATION, TRANSCRIPTION & TRANSLATION
+  // ======================================================
+  {
+    id:4,title:"DNA Replication, Transcription & Translation",emoji:"🧫",
+    labSetup:"The molecular lab bench is covered with gel images, codon tables, and diagrams of replication forks. 'This chapter goes to exam level,' says your supervisor. 'By the end, you should be able to answer any BMSC220 replication or expression question cold.'",
+    scientist_intros:{microscopist:"Replication forks can be visualised by DNA fibre autoradiography — a beautiful imaging technique you appreciate.",biochemist:"Polymerases, primers, codons, amino acids — you live in this world every day.",geneticist:"DNA replication fidelity, transcription regulation, translation — the central dogma is your home territory.",cellbiologist:"Replication, transcription, translation all happen in the context of a living cell with spatial organisation."},
+    scenarios:[
+      {
+        id:"ch4_q1",title:"Q1: DNA Replication Basics",difficulty:"easy",
+        setup:"A student is confused about leading vs lagging strand synthesis. (BMSC220 Q62 and Q29)",
+        question:"The DNA strand growing TOWARD the replication fork in the 5'→3' direction is the ___. (BMSC220 Q62)",
+        choices:[
+          {text:"Leading strand — synthesised continuously toward the fork",outcome:"best",feedback:"Correct! BMSC220 Q62 answer A. The leading strand is synthesised CONTINUOUSLY in the 5'→3' direction toward the replication fork. The lagging strand is synthesised DISCONTINUOUSLY in Okazaki fragments in the opposite direction.",points:200},
+          {text:"Lagging strand — synthesised discontinuously away from the fork",outcome:"wrong",feedback:"The lagging strand grows AWAY from the fork (still 5'→3' but in the opposite direction relative to fork movement). It's synthesised discontinuously as Okazaki fragments.",points:20},
+          {text:"Leading strand — but it grows in the 3'→5' direction",outcome:"wrong",feedback:"DNA polymerase ALWAYS synthesises in the 5'→3' direction. There is no 3'→5' synthesis in standard DNA replication.",points:20},
+          {text:"Okazaki strand — it requires multiple RNA primers",outcome:"wrong",feedback:"Okazaki fragments are SHORT pieces made on the LAGGING strand. The leading strand uses ONE primer for the entire strand. 'Okazaki strand' is not a standard term.",points:20}
+        ],
+        scientist_hint:{microscopist:"💡 Replication forks can be visualised by electron microscopy — two forks moving outward from an origin.",biochemist:"💡 Leading = one primer, continuous synthesis. Lagging = multiple primers, Okazaki fragments, then ligation.",geneticist:"💡 BMSC220 Q62: 'grows TOWARD the fork, 5'→3', CONTINUOUSLY = leading strand.' Memorise this.",cellbiologist:"💡 In eukaryotes, multiple replication origins fire simultaneously — imagine thousands of replication forks."}
+      },
+      {
+        id:"ch4_q2",title:"Q2: RNA Primer Removal",difficulty:"easy",
+        setup:"After Okazaki fragments are made, the RNA primers must be removed and replaced. (BMSC220 Q39)",
+        question:"RNA primers are ___ and the gap is ___ with DNA, then sealed by ___. (BMSC220 Q39)",
+        choices:[
+          {text:"Removed; filled in; DNA ligase",outcome:"best",feedback:"Correct! BMSC220 Q39 answer B. RNA primers are REMOVED by the 5'→3' exonuclease activity of DNA Pol I (prokaryotes) or RNase H (eukaryotes). The gap is FILLED IN with DNA (deoxyribonucleotides) by DNA Pol I/δ. DNA LIGASE seals the nick between adjacent fragments.",points:200},
+          {text:"Filled in; removed by; DNA ligase",outcome:"wrong",feedback:"The order is wrong. Primers must be REMOVED first, then the gap filled with DNA, then ligase seals it.",points:20},
+          {text:"Removed; filled in with RNA; RNA ligase",outcome:"wrong",feedback:"Gaps are filled with DEOXYRIBONUCLEOTIDES (DNA), not ribonucleotides. And DNA ligase, not RNA ligase, seals the nick.",points:20},
+          {text:"Chemically altered to DNA; excised; DNA ligase",outcome:"wrong",feedback:"RNA primers are not chemically altered — they are physically REMOVED (degraded) and replaced with newly synthesised DNA.",points:20}
+        ],
+        scientist_hint:{microscopist:"💡 DNA Pol I is the bacterial multi-functional enzyme: 5'→3' synthesis + 5'→3' exonuclease (primer removal) + 3'→5' proofreading.",biochemist:"💡 The 5'→3' exonuclease of DNA Pol I degrades RNA primer nucleotide by nucleotide while simultaneously replacing with DNA.",geneticist:"💡 BMSC220 Q39: removed → filled in with DNA → DNA ligase. The sequence is removal, replacement, sealing.",cellbiologist:"💡 In eukaryotes: RNase H + FEN1 remove primers; DNA Pol δ fills; DNA ligase I seals."}
+      },
+      {
+        id:"ch4_q3",title:"Q3: Transcription Direction",difficulty:"medium",
+        setup:"You're asked about RNA polymerase directionality. The template DNA strand is 5'-ATTGCC-3'. (BMSC220 Q34 and Q54)",
+        question:"If the template strand is 5'-ATTGCC-3', which sequence is the transcribed RNA? (BMSC220 Q34)",
+        choices:[
+          {text:"5'-UAACGG-3'",outcome:"wrong",feedback:"This is the reverse complement, but written 5'→3' without considering which strand is the template. RNA is synthesised 5'→3' complementary to the template read 3'→5'.",points:30},
+          {text:"5'-GGCAAU-3'",outcome:"best",feedback:"Correct! BMSC220 Q34 answer E. RNA polymerase reads the template 3'→5' and synthesises RNA 5'→3'. Template 5'-ATTGCC-3' is read from its 3' end: C-C-G-T-T-A → RNA: 5'-GGCAAU-3'. The RNA is the complement (with U instead of T) read 5'→3'.",points:200},
+          {text:"5'-AUUGCC-3'",outcome:"wrong",feedback:"This is the same sequence as the template but with U instead of T. RNA is COMPLEMENTARY to the template, not identical.",points:20},
+          {text:"5'-TAACGG-3'",outcome:"wrong",feedback:"RNA contains URACIL, not thymine. And this doesn't account for the directionality of transcription correctly.",points:20}
+        ],
+        scientist_hint:{microscopist:"💡 Steps: (1) Identify template strand, (2) read it 3'→5', (3) write complementary RNA 5'→3' with U instead of T.",biochemist:"💡 RNA Pol reads template 3'→5' and synthesises RNA 5'→3'. Template 5'-ATTGCC-3' → read from 3' end = CCGTTA → RNA = 5'-GGCAAU-3'.",geneticist:"💡 The coding/non-template strand has the same sequence as the RNA (except T→U). The template strand is the complementary one.",cellbiologist:"💡 BMSC220 Q54: RNA polymerases move 3'→5' on template, synthesise RNA 5'→3'. Both prokaryotes and eukaryotes."}
+      },
+      {
+        id:"ch4_q4",title:"Q4: Translation & the Genetic Code",difficulty:"medium",
+        setup:"You're given the coding strand 5'-ATGTTTGATGGTTACGTG-3' and a codon table. (BMSC220 Q59 — a key exam question)",
+        question:"What amino acid sequence is encoded? (BMSC220 Final Q59 — use the standard genetic code)",
+        choices:[
+          {text:"Met-Phe-Asp-Gly-Tyr-Val",outcome:"best",feedback:"Correct! BMSC220 Q59 answer C. Coding strand: 5'-ATG-TTT-GAT-GGT-TAC-GTG-3'. mRNA codons: AUG-UUU-GAU-GGU-UAC-GUG. Translation: Met-Phe-Asp-Gly-Tyr-Val. Note: the coding strand is the same sequence as mRNA (with T→U). Start with AUG = Met.",points:200},
+          {text:"Met-Phe-Gly-Asp-Tyr-Val",outcome:"partial",feedback:"Almost! The third codon (GAT = GAU = Asp) and fourth (GGT = GGU = Gly) are swapped. GAU = Aspartate (Asp), GGU = Glycine (Gly). Check your codon table carefully.",points:80},
+          {text:"Val-His-Trp-Glu-Phe-Val",outcome:"wrong",feedback:"This doesn't start with Met (AUG), and the reading frame is off. Always identify the AUG start codon first.",points:20},
+          {text:"Met-Pro-Asn-Lys-Gly-Cys",outcome:"wrong",feedback:"Incorrect reading of the codons. Re-read the coding strand in triplets from ATG: ATG-TTT-GAT-GGT-TAC-GTG.",points:20}
+        ],
+        scientist_hint:{microscopist:"💡 Visualise the codons: |ATG|TTT|GAT|GGT|TAC|GTG| → convert each to mRNA (T→U) then look up.",biochemist:"💡 GAU = Asp. GGU = Gly. UAC = Tyr. GUG = Val. UUU = Phe. AUG = Met.",geneticist:"💡 BMSC220 Q59 answer is C: Met-Phe-Asp-Gly-Tyr-Val. Codon table from Q59 has these lookups.",cellbiologist:"💡 The genetic code is degenerate (multiple codons per amino acid) but not ambiguous (one codon = one amino acid)."}
+      },
+      {
+        id:"ch4_q5",title:"Q5: Exam-Level — Integrative Replication Question",difficulty:"hard",
+        setup:"[BMSC220 Final Exam level — integrates Q19, Q55, Q75] You are comparing DNA replication in prokaryotes vs eukaryotes for your exam.",
+        question:"Which statement about DNA replication is FALSE? (Integrates BMSC220 Q19 and Q75)",
+        choices:[
+          {text:"Both eukaryotic and prokaryotic DNA polymerases build from RNA primers made by primase",outcome:"wrong",feedback:"This is TRUE (BMSC220 Q19A). Both kingdoms use primase to make RNA primers before DNA synthesis begins.",points:30},
+          {text:"DNA replication always occurs in the nucleus",outcome:"best",feedback:"This is FALSE — and is BMSC220 Q19C. Prokaryotes have NO nucleus; replication occurs in the CYTOPLASM. Mitochondria and chloroplasts also replicate their own DNA outside the nucleus. Only eukaryotic NUCLEAR replication occurs in the nucleus.",points:200},
+          {text:"Eukaryotes have multiple replication origins; prokaryotes typically have one",outcome:"wrong",feedback:"This is TRUE (BMSC220 Q75A). Eukaryotic genomes are much larger and use many origins firing simultaneously; E. coli has a single origin (oriC).",points:30},
+          {text:"Eukaryotic DNA polymerase alpha (Pol α) is tightly associated with primase for lagging strand initiation",outcome:"wrong",feedback:"This is TRUE (BMSC220 Q55B). DNA Pol α-primase complex initiates Okazaki fragment synthesis. Pol δ then extends with high fidelity.",points:30}
+        ],
+        scientist_hint:{microscopist:"💡 Bacterial replication can be visualised as a single theta structure; eukaryotic = many bubbles simultaneously.",biochemist:"💡 BMSC220 Q19C is the false statement: replication in prokaryotes occurs in the cytoplasm, not the nucleus.",geneticist:"💡 Three key differences: (1) number of origins, (2) location, (3) number of polymerases involved.",cellbiologist:"💡 Mitochondrial DNA is replicated independently of nuclear DNA — another reason 'always in the nucleus' is false."}
+      }
+    ]
+  }
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let state = {
+  nickname:'',hardcore:false,currentChapter:null,currentScientist:null,
+  currentScenarioIdx:0,chapterPoints:0,chapterAnswers:[],
+  totalScore:0,completedChapters:{},earnedBadges:new Set(),
+  usedScientists:new Set(),timerInterval:null,timeLeft:90,lives:3,
+  feedbackRatings:{difficulty:0,engage:0},
+  hintReveals:0, correctStreak:0, chapterHighScores:{},
+  okazakiCorrect:0, okazakiTotal:0
+};
+
+function loadState(){
+  try{
+    const s=JSON.parse(localStorage.getItem('celllab_v2')||'{}');
+    state.totalScore=s.totalScore||0;
+    state.completedChapters=s.completedChapters||{};
+    state.earnedBadges=new Set(s.earnedBadges||[]);
+    state.usedScientists=new Set(s.usedScientists||[]);
+    state.nickname=s.nickname||'';
+    state.hardcore=s.hardcore||false;
+    state.hintReveals=s.hintReveals||0;
+    state.chapterHighScores=s.chapterHighScores||{};
+  }catch(e){}
+}
+
+function saveState(){
+  try{
+    localStorage.setItem('celllab_v2',JSON.stringify({
+      totalScore:state.totalScore,completedChapters:state.completedChapters,
+      earnedBadges:[...state.earnedBadges],usedScientists:[...state.usedScientists],
+      nickname:state.nickname,hardcore:state.hardcore,
+      hintReveals:state.hintReveals,chapterHighScores:state.chapterHighScores
+    }));
+    addLeaderboardEntry();
+  }catch(e){}
+}
+
+function addLeaderboardEntry(){
+  if(!state.nickname)return;
+  try{
+    const board=JSON.parse(localStorage.getItem('celllab_lb')||'[]');
+    const idx=board.findIndex(e=>e.nickname===state.nickname);
+    const entry={nickname:state.nickname,score:state.totalScore,badges:state.earnedBadges.size,chapters:Object.keys(state.completedChapters).length,updated:Date.now()};
+    if(idx>=0)board[idx]=entry;else board.push(entry);
+    board.sort((a,b)=>b.score-a.score);
+    localStorage.setItem('celllab_lb',JSON.stringify(board.slice(0,50)));
+  }catch(e){}
+}
+
+// ============================================================
+// SCREENS
+// ============================================================
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const inApp=!['screen-landing','screen-nickname'].includes(id);
+  document.getElementById('top-nav').style.display=inApp?'flex':'none';
+  if(id==='screen-badges')renderBadges();
+  if(id==='screen-leaderboard')renderLeaderboard();
+  if(id==='screen-chapters')renderChapterSelect();
+}
+
+function goHome(){
+  if(state.timerInterval){clearInterval(state.timerInterval);state.timerInterval=null;}
+  showScreen('screen-chapters');
+}
+
+function toggleHardcore(){
+  state.hardcore=!state.hardcore;
+  document.getElementById('toggle-switch').classList.toggle('on',state.hardcore);
+  document.getElementById('hardcore-toggle').classList.toggle('hardcore-on',state.hardcore);
+}
+
+function submitNickname(){
+  const nick=document.getElementById('nickname-input').value.trim();
+  if(!nick||nick.length<2){alert('Please enter a nickname (at least 2 characters).');return;}
+  state.nickname=nick;
+  document.getElementById('player-tag').textContent='🧑‍🔬 '+nick;
+  saveState();
+  showScreen('screen-chapters');
+  renderChapterSelect();
+}
+
+// ============================================================
+// CHAPTER SELECT
+// ============================================================
+function renderChapterSelect(){
+  document.getElementById('stats-total-score').textContent=state.totalScore.toLocaleString();
+  document.getElementById('stats-badges').textContent=state.earnedBadges.size+' / 15';
+  document.getElementById('stats-chapters').textContent=Object.keys(state.completedChapters).length+' / 4';
+  document.getElementById('stats-mode').textContent=state.hardcore?'💀 Hardcore':'Normal';
+  const grid=document.getElementById('chapter-grid');
+  grid.innerHTML=CHAPTERS.map(ch=>{
+    const done=state.completedChapters[ch.id];
+    const pct=done?Math.round((done.score/done.maxScore)*100):0;
+    const diffLabel=['easy','medium','medium','hard'];
+    return `<div class="chapter-card ${done?'completed':''}" onclick="startChapter(${ch.id})">
+      <span class="ch-emoji">${ch.emoji}</span>
+      <div class="ch-num">Chapter ${ch.id}</div>
+      <div class="ch-title">${ch.title}</div>
+      <div class="ch-desc">5 questions · Easy → Exam level · BMSC220-aligned</div>
+      ${done?`<div style="display:flex;align-items:center;gap:8px;margin-top:14px;">
+        <div class="score-bar"><div class="score-fill" style="width:${pct}%"></div></div>
+        <span style="font-size:.8rem;color:var(--stone);font-family:'JetBrains Mono',monospace;">${pct}%</span>
+      </div>`:'<div style="margin-top:14px;font-size:.82rem;color:var(--stone);">Not yet attempted</div>'}
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// SCIENTIST PICK
+// ============================================================
+let pendingChapterId=null, selectedScientist=null;
+
+function startChapter(chapterId){
+  pendingChapterId=chapterId;
+  selectedScientist=null;
+  const ch=CHAPTERS.find(c=>c.id===chapterId);
+  document.getElementById('chapter-intro-header').innerHTML=`
+    <div class="card" style="background:linear-gradient(135deg,rgba(92,64,51,.8) 0%,rgba(59,39,32,.9) 100%);border-left:4px solid var(--amber);">
+      <span style="font-size:2.5rem;">${ch.emoji}</span>
+      <h2 style="margin:8px 0 4px;">${ch.title}</h2>
+      <p style="color:var(--stone);font-size:.88rem;line-height:1.6;">${ch.labSetup}</p>
+    </div>`;
+  const grid=document.getElementById('scientist-grid');
+  grid.innerHTML=SCIENTISTS.map(s=>`
+    <div class="scientist-card" id="sci-${s.id}" onclick="selectScientist('${s.id}')">
+      <span class="sci-emoji">${s.emoji}</span>
+      <div class="sci-name">${s.name}</div>
+      <div class="sci-title">${s.title}</div>
+      <div class="sci-desc">${s.description}</div>
+      <div class="sci-bonus">✨ ${s.bonus}</div>
+      ${ch.scientist_intros[s.id]?`<div style="margin-top:10px;font-size:.78rem;color:var(--stone);font-style:italic;">${ch.scientist_intros[s.id]}</div>`:''}
+    </div>`).join('');
+  document.getElementById('confirm-scientist-btn').style.display='none';
+  showScreen('screen-scientist');
+}
+
+function selectScientist(id){
+  selectedScientist=id;
+  document.querySelectorAll('.scientist-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('sci-'+id).classList.add('selected');
+  document.getElementById('confirm-scientist-btn').style.display='inline-block';
+}
+
+function confirmScientist(){
+  if(!selectedScientist)return;
+  state.usedScientists.add(selectedScientist);
+  state.currentChapter=CHAPTERS.find(c=>c.id===pendingChapterId);
+  state.currentScientist=SCIENTISTS.find(s=>s.id===selectedScientist);
+  state.currentScenarioIdx=0;
+  state.chapterPoints=0;
+  state.chapterAnswers=[];
+  state.lives=3;
+  state.timeLeft=90;
+  state.correctStreak=0;
+  if(state.currentChapter.id===4){state.okazakiCorrect=0;state.okazakiTotal=0;}
+  if(state.usedScientists.size>=3)checkBadge('versatile');
+  checkBadge('first_pipette');
+  showScreen('screen-game');
+  renderGameScreen();
+}
+
+// ============================================================
+// GAME
+// ============================================================
+function renderGameScreen(){
+  const ch=state.currentChapter;
+  const sci=state.currentScientist;
+  const scenario=ch.scenarios[state.currentScenarioIdx];
+  document.getElementById('hud-chapter').textContent='Ch.'+ch.id;
+  document.getElementById('hud-scientist').textContent=sci.emoji+' '+sci.title;
+  document.getElementById('hud-points').textContent=state.chapterPoints.toLocaleString();
+  if(state.hardcore){
+    document.getElementById('hardcore-banner').style.display='block';
+    updateHCLivesDisplay();
+    document.getElementById('hud-timer-wrap').style.display='flex';
+    document.getElementById('hud-hearts-wrap').style.display='flex';
+    startTimer();
+  } else {
+    document.getElementById('hardcore-banner').style.display='none';
+    document.getElementById('hud-timer-wrap').style.display='none';
+    document.getElementById('hud-hearts-wrap').style.display='none';
+  }
+  const diffMap={easy:'diff-easy',medium:'diff-med',hard:'diff-hard'};
+  const diffLabel={easy:'⬤ Easy',medium:'⬤ Medium',hard:'⬤ Exam Level'};
+  const steps=ch.scenarios.map((_,i)=>`<div class="step-dot ${i<state.currentScenarioIdx?'done':i===state.currentScenarioIdx?'active':''}"></div>`).join('');
+  document.getElementById('game-content').innerHTML=`
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+      <h3 style="margin:0;">${scenario.title}</h3>
+      <span class="difficulty-tag ${diffMap[scenario.difficulty]}">${diffLabel[scenario.difficulty]}</span>
+      <span style="font-size:.78rem;color:var(--stone);margin-left:auto;">Exp. ${state.currentScenarioIdx+1}/${ch.scenarios.length}</span>
+    </div>
+    <div class="step-indicator">${steps}</div>
+    <div class="lab-scene">🧫 ${scenario.setup}</div>
+    <div class="scientist-hint-box" onclick="toggleHint(this)" id="hint-box-${state.currentScenarioIdx}">
+      <span>${sci.emoji} ${sci.title}'s perspective <span style="float:right;opacity:.6;">▼ tap to reveal</span></span>
+      <div style="display:none;margin-top:8px;">${scenario.scientist_hint[sci.id]}</div>
+    </div>
+    <div class="question-box"><div class="question-text">❓ ${scenario.question}</div></div>
+    <div class="choices-grid">${scenario.choices.map((c,i)=>`<button class="choice-btn" onclick="selectAnswer(${i})">${String.fromCharCode(65+i)}. ${c.text}</button>`).join('')}</div>
+    <div class="feedback-panel" id="feedback-panel"></div>
+    <div style="margin-top:16px;text-align:right;display:none;" id="next-btn-wrap">
+      <button class="btn btn-primary" onclick="nextScenario()">${state.currentScenarioIdx+1<ch.scenarios.length?'Next Question →':'See Results →'}</button>
+    </div>`;
+}
+
+function toggleHint(el){
+  const body=el.querySelector('div');
+  const arrow=el.querySelector('span span:last-child');
+  if(body.style.display==='none'){
+    body.style.display='block';
+    arrow.textContent='▲ hide';
+    state.hintReveals++;
+    if(state.hintReveals>=10)checkBadge('curiosity');
+  } else {
+    body.style.display='none';
+    arrow.textContent='▼ tap to reveal';
+  }
+}
+
+function selectAnswer(idx){
+  if(state.timerInterval){clearInterval(state.timerInterval);state.timerInterval=null;}
+  const scenario=state.currentChapter.scenarios[state.currentScenarioIdx];
+  const choice=scenario.choices[idx];
+  const buttons=document.querySelectorAll('.choice-btn');
+  buttons.forEach(b=>{b.disabled=true;});
+  let pointsEarned=choice.points;
+  let cssClass='',feedbackHeader='';
+  if(choice.outcome==='best'||choice.outcome==='good'){
+    cssClass='correct';
+    feedbackHeader=choice.outcome==='best'?'✅ Excellent!':'✅ Good Answer!';
+    state.correctStreak++;
+    if(state.correctStreak>=5)checkBadge('no_mistakes');
+    if(state.hardcore){pointsEarned+=Math.floor(state.timeLeft*2);}
+    // track okazaki questions (ch4)
+    if(state.currentChapter.id===4&&(scenario.id==='ch4_q1'||scenario.id==='ch4_q2')){state.okazakiCorrect++;state.okazakiTotal++;}
+  } else {
+    if(choice.outcome==='partial'){cssClass='partial';feedbackHeader='⚠️ Partially Correct';}
+    else{cssClass='wrong';feedbackHeader='❌ Not Quite';}
+    state.correctStreak=0;
+    if(state.hardcore){state.lives--;updateHCLivesDisplay();}
+    if(state.currentChapter.id===4&&(scenario.id==='ch4_q1'||scenario.id==='ch4_q2')){state.okazakiTotal++;}
+  }
+  buttons[idx].classList.add(cssClass);
+  if(cssClass!=='correct'){
+    const bestIdx=scenario.choices.findIndex(c=>c.outcome==='best');
+    if(bestIdx>=0&&bestIdx!==idx)buttons[bestIdx].classList.add('correct');
+  }
+  state.chapterPoints+=pointsEarned;
+  document.getElementById('hud-points').textContent=state.chapterPoints.toLocaleString();
+  const panel=document.getElementById('feedback-panel');
+  panel.className=`feedback-panel show ${cssClass==='correct'?'correct':cssClass==='partial'?'partial':'wrong'}`;
+  const speedTag=state.hardcore&&(choice.outcome==='best')?` <span class="points-gained">⚡+${Math.floor(state.timeLeft*2)} speed</span>`:'';
+  panel.innerHTML=`<div class="feedback-header ${cssClass==='correct'?'correct':cssClass==='partial'?'partial':'wrong'}">${feedbackHeader}<span class="points-gained">+${choice.points} pts</span>${speedTag}</div>${choice.feedback}`;
+  state.chapterAnswers.push({scenarioId:scenario.id,outcome:choice.outcome,points:pointsEarned});
+  document.getElementById('next-btn-wrap').style.display='block';
+  if(state.hardcore&&state.lives<=0){
+    document.getElementById('next-btn-wrap').innerHTML=`<p style="color:#D88080;font-weight:700;">💀 No lives remaining!</p><button class="btn btn-secondary" style="margin-top:10px;" onclick="endChapter()">See Results →</button>`;
+  }
+}
+
+function updateHCLivesDisplay(){
+  const h='❤️'.repeat(Math.max(0,state.lives))+'🖤'.repeat(Math.max(0,3-state.lives));
+  document.getElementById('hud-hearts').textContent=h;
+  document.getElementById('hc-lives-display').textContent=Math.max(0,state.lives);
+}
+
+function startTimer(){
+  state.timeLeft=90;
+  updateTimerDisplay();
+  if(state.timerInterval)clearInterval(state.timerInterval);
+  state.timerInterval=setInterval(()=>{
+    state.timeLeft--;
+    updateTimerDisplay();
+    if(state.timeLeft<=0){clearInterval(state.timerInterval);state.timerInterval=null;timeUp();}
+  },1000);
+}
+
+function updateTimerDisplay(){
+  const el=document.getElementById('timer-display');
+  if(el){
+    const m=Math.floor(state.timeLeft/60),s=state.timeLeft%60;
+    el.textContent=`${m}:${s.toString().padStart(2,'0')}`;
+    el.classList.toggle('danger',state.timeLeft<=15);
+  }
+}
+
+function timeUp(){
+  document.querySelectorAll('.choice-btn').forEach(b=>b.disabled=true);
+  state.lives--;updateHCLivesDisplay();
+  const panel=document.getElementById('feedback-panel');
+  panel.className='feedback-panel show wrong';
+  panel.innerHTML='<div class="feedback-header wrong">⏰ Time\'s up! −1 life</div>No answer selected. The experiment timed out.';
+  const scenario=state.currentChapter.scenarios[state.currentScenarioIdx];
+  const bestIdx=scenario.choices.findIndex(c=>c.outcome==='best');
+  if(bestIdx>=0)document.querySelectorAll('.choice-btn')[bestIdx].classList.add('correct');
+  state.chapterAnswers.push({scenarioId:scenario.id,outcome:'timeout',points:0});
+  state.correctStreak=0;
+  document.getElementById('next-btn-wrap').style.display='block';
+}
+
+function nextScenario(){
+  if(state.timerInterval){clearInterval(state.timerInterval);state.timerInterval=null;}
+  if(state.hardcore&&state.lives<=0){endChapter();return;}
+  state.currentScenarioIdx++;
+  if(state.currentScenarioIdx>=state.currentChapter.scenarios.length){endChapter();}
+  else{renderGameScreen();}
+}
+
+// ============================================================
+// END CHAPTER
+// ============================================================
+function endChapter(){
+  if(state.timerInterval){clearInterval(state.timerInterval);state.timerInterval=null;}
+  const ch=state.currentChapter;
+  const maxScore=ch.scenarios.reduce((s,sc)=>s+Math.max(...sc.choices.map(c=>c.points)),0)+(state.hardcore?270:0);
+  const pct=Math.round((state.chapterPoints/maxScore)*100);
+  state.totalScore+=state.chapterPoints;
+  // Update high score
+  if(!state.chapterHighScores[ch.id]||state.chapterPoints>state.chapterHighScores[ch.id]){
+    state.chapterHighScores[ch.id]=state.chapterPoints;
+  }
+  state.completedChapters[ch.id]={score:state.chapterPoints,maxScore,pct};
+  // Badge checks
+  const chapBadges={1:'keen_eye',2:'membrane_master',3:'dna_decoder',4:'traffic_controller'};
+  checkBadge(chapBadges[ch.id]);
+  if(Object.keys(state.completedChapters).length>=4)checkBadge('lab_veteran');
+  if(pct>=100)checkBadge('nobel_contender');
+  if(state.hardcore)checkBadge('speed_demon');
+  if(state.hardcore&&pct>=80)checkBadge('hardcore_ace');
+  const passCount=Object.values(state.completedChapters).filter(c=>c.pct>=80).length;
+  if(passCount>=3)checkBadge('exam_ready');
+  if(state.currentChapter.id===4&&state.okazakiTotal>=2&&state.okazakiCorrect===state.okazakiTotal)checkBadge('okazaki');
+  saveState();
+  // Render end screen
+  const emoji=pct>=90?'🏆':pct>=70?'🎉':pct>=50?'🧪':'🔄';
+  const title=pct>=90?'Outstanding — Exam Ready!':pct>=70?'Well done, Scientist!':pct>=50?'Experiment complete. Review and retry!':'Back to the textbook!';
+  document.getElementById('end-emoji').textContent=emoji;
+  document.getElementById('end-title').textContent=title;
+  document.getElementById('end-score').textContent=state.chapterPoints.toLocaleString();
+  const breakdown=document.getElementById('end-breakdown');
+  breakdown.innerHTML=state.chapterAnswers.map((a,i)=>{
+    const sc=ch.scenarios[i];
+    const icon=a.outcome==='best'||a.outcome==='good'?'✅':a.outcome==='partial'?'⚠️':'❌';
+    return `<div class="breakdown-item">
+      <span class="breakdown-label">${icon} ${sc?sc.title:'Q'+(i+1)}</span>
+      <span class="breakdown-value">+${a.points} pts</span>
+    </div>`;
+  }).join('')+`<div class="breakdown-item" style="border-top:1px solid var(--glass-edge);margin-top:4px;padding-top:14px;">
+    <span class="breakdown-label" style="font-weight:700;color:var(--stone-light);">Total</span>
+    <span class="breakdown-value" style="font-size:1.1rem;">${state.chapterPoints.toLocaleString()} pts (${pct}%)</span>
+  </div>`;
+  document.getElementById('end-badges').innerHTML=state.earnedBadges.size>0?
+    `<h3 style="margin-bottom:10px;">Badges Earned</h3><div class="badges-display">${[...state.earnedBadges].map(b=>{const badge=BADGES.find(ba=>ba.id===b);return badge?`<div class="badge-item earned"><span class="badge-emoji">${badge.emoji}</span><span>${badge.name}</span></div>`:''}).join('')}</div>`:'';
+  const notice=document.getElementById('missed-badges-notice');
+  const chBadge=chapBadges[ch.id];
+  if(!state.earnedBadges.has(chBadge)){notice.style.display='block';notice.innerHTML='🔴 Chapter badge not yet earned. Complete all experiments to unlock it. Replay to try again!';}
+  else{notice.style.display='none';}
+  document.getElementById('submit-feedback-btn').style.display='inline-block';
+  document.getElementById('feedback-thanks').style.display='none';
+  document.getElementById('feedback-text').value='';
+  document.getElementById('feedback-learned').value='';
+  state.feedbackRatings={difficulty:0,engage:0};
+  document.querySelectorAll('.star-btn').forEach(b=>b.classList.remove('active'));
+  showScreen('screen-chapter-end');
+}
+
+function replayChapter(){startChapter(state.currentChapter.id);}
+
+// ============================================================
+// BADGES — hidden until earned
+// ============================================================
+function checkBadge(id){
+  if(state.earnedBadges.has(id))return;
+  state.earnedBadges.add(id);
+  const badge=BADGES.find(b=>b.id===id);
+  if(badge)showBadgeNotification(badge);
+}
+
+function showBadgeNotification(badge){
+  document.getElementById('notif-emoji').textContent=badge.emoji;
+  document.getElementById('notif-name').textContent=badge.name;
+  document.getElementById('notif-desc').textContent=badge.desc;
+  const notif=document.getElementById('badge-notification');
+  notif.classList.add('show');
+  setTimeout(()=>notif.classList.remove('show'),4000);
+}
+
+function renderBadges(){
+  const el=document.getElementById('badges-grid');
+  const total=BADGES.length;
+  const earned=state.earnedBadges.size;
+  el.innerHTML=`<p style="color:var(--stone);font-size:.88rem;margin-bottom:16px;">You have <strong style="color:var(--amber-glow);">${earned} / ${total}</strong> badges. ${earned<total?`<span style="color:#D88080;">${total-earned} hidden badges remain.</span>`:'🎉 All badges collected!'}</p>
+  <div class="badges-display">
+    ${BADGES.map(b=>{
+      const isEarned=state.earnedBadges.has(b.id);
+      if(isEarned){
+        return `<div class="badge-item earned">
+          <span class="badge-emoji">${b.emoji}</span>
+          <div><div class="badge-name">${b.name}</div><div class="badge-desc" style="font-size:.75rem;color:var(--stone);">${b.desc}</div></div>
+        </div>`;
+      } else {
+        return `<div class="badge-item locked">
+          <span class="badge-emoji">🔒</span>
+          <div><div class="badge-name">???</div><div class="badge-desc" style="font-size:.75rem;">Keep playing to discover this badge</div></div>
+        </div>`;
+      }
+    }).join('')}
+  </div>`;
+}
+
+// ============================================================
+// LEADERBOARD
+// ============================================================
+function renderLeaderboard(){
+  try{
+    const board=JSON.parse(localStorage.getItem('celllab_lb')||'[]');
+    const el=document.getElementById('leaderboard-content');
+    if(board.length===0){el.innerHTML='<p style="color:var(--stone);text-align:center;padding:40px 0;">No scores yet — be the first!</p>';return;}
+    const sorted=[...board].sort((a,b)=>b.score-a.score);
+    const symbols=['🥇','🥈','🥉'];
+    el.innerHTML=`<div class="leaderboard-list">${sorted.map((entry,i)=>`
+      <div class="lb-entry ${entry.nickname===state.nickname?'current-player':''}">
+        <div class="lb-rank ${i===0?'gold':i===1?'silver':i===2?'bronze':''}">${symbols[i]||i+1}</div>
+        <div class="lb-name">${entry.nickname}${entry.nickname===state.nickname?' (you)':''}</div>
+        <div class="lb-badges">🎖️ ${entry.badges} · 📖 ${entry.chapters}/4</div>
+        <div class="lb-score">${entry.score.toLocaleString()}</div>
+      </div>`).join('')}
+    </div><p style="font-size:.78rem;color:var(--stone);margin-top:16px;text-align:center;">Scores stored locally. Nicknames only — no personal data.</p>`;
+  }catch(e){document.getElementById('leaderboard-content').innerHTML='<p style="color:var(--stone);">No scores yet.</p>';}
+}
+
+// ============================================================
+// FEEDBACK
+// ============================================================
+function setRating(type,val){
+  state.feedbackRatings[type]=val;
+  document.getElementById(type+'-stars').querySelectorAll('.star-btn').forEach((b,i)=>b.classList.toggle('active',i<val));
+}
+
+function submitFeedback(){
+  try{
+    const feedbacks=JSON.parse(localStorage.getItem('celllab_feedback')||'[]');
+    feedbacks.push({chapter:state.currentChapter?state.currentChapter.id:0,difficulty:state.feedbackRatings.difficulty,engagement:state.feedbackRatings.engage,comment:document.getElementById('feedback-text').value,learned:document.getElementById('feedback-learned').value,timestamp:Date.now()});
+    localStorage.setItem('celllab_feedback',JSON.stringify(feedbacks));
+  }catch(e){}
+  checkBadge('feedback_giver');
+  document.getElementById('submit-feedback-btn').style.display='none';
+  document.getElementById('feedback-thanks').style.display='block';
+}
+
+// ============================================================
+// INIT
+// ============================================================
+loadState();
+if(state.nickname){
+  document.getElementById('nickname-input').value=state.nickname;
+  document.getElementById('player-tag').textContent='🧑‍🔬 '+state.nickname;
+  document.getElementById('toggle-switch').classList.toggle('on',state.hardcore);
+  document.getElementById('hardcore-toggle').classList.toggle('hardcore-on',state.hardcore);
+}
+</script>
+</body>
+</html>
