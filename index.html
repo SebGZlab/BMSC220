@@ -1175,7 +1175,7 @@ border-radius:6px;background:#fff;padding:5px 7px;font-family:var(--mono);cursor
     <button class="btn btn-danger btn-sm" id="boss-btn" style="display:none;" onclick="startBoss()">Dr. G. is waiting</button>
     <button class="btn btn-ghost btn-sm" onclick="hubMap()">Back to the lab floor</button>
     <button class="btn btn-ghost btn-sm" onclick="openAvatarPicker()">Change scientist</button>
-    <a class="btn btn-teal btn-sm" href="arcade.html">Scores &amp; feedback</a>
+    <a class="btn btn-teal btn-sm" href="arcade.html" onclick="event.preventDefault();showScreen('sc-board');">My progress &amp; codes</a>
   </div>
   <div id="statbar" style="display:none"></div>
 </div>
@@ -1305,7 +1305,7 @@ border-radius:6px;background:#fff;padding:5px 7px;font-family:var(--mono);cursor
       <button class="btn btn-ghost btn-sm" onclick="goHome()">Back</button>
     </div>
   </div>
-  <p class="pagelede">A real notebook records what you did and what you saw, failures included. Yours writes itself while you work. To download it or hand it in, open the <b>scores and feedback</b> page.</p>
+  <p class="pagelede">A real notebook records what you did and what you saw, failures included. Yours writes itself while you work. To download it or hand it in, open the <b>My progress &amp; codes</b> page.</p>
   <div id="nb-body"></div>
 </div>
 
@@ -1322,7 +1322,7 @@ border-radius:6px;background:#fff;padding:5px 7px;font-family:var(--mono);cursor
 <!-- ============ BOARD ============ -->
 <div id="sc-board" class="screen">
   <div class="pagehead">
-    <div><div class="kicker">Local records</div><h2>Record board</h2></div>
+    <div><div class="kicker">On this device</div><h2>My progress &amp; codes</h2></div>
     <button class="btn btn-ghost btn-sm" onclick="goHome()">Back</button>
   </div>
   <p class="pagelede">What you have answered so far, and the code you hand in. Every lab name is assigned by the game, so nothing here identifies anyone.</p>
@@ -23284,8 +23284,7 @@ window.gl7NmdFinish=function(){
  var total=0.35*g0+0.35*g1+0.3*(ruleOK?1:0), ok=total>=0.95;
  document.querySelectorAll('#sim-root button,#sim-root input').forEach(function(b){b.disabled=true;});
  function row(label,got,worth,note){
-  return '<li><b>'+label+':</b> '+note+' &mdash; '+Math.round(got*worth*100)+' of '+
-         Math.round(worth*100)+' marks</li>';
+  return '<li><b>'+label+':</b> '+note+'</li>';          /* no marks to report */
  }
  gl7Fin({good:ok,best:ok,cls:ok?'ok':total>=0.5?'part':'no',
   header:ok?'Understood':total>=0.5?'Mostly right':'Not yet',
